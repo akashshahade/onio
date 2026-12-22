@@ -45,7 +45,9 @@ export function DeviceTile({
     <article
       role={editing ? undefined : "button"}
       tabIndex={editing ? undefined : 0}
-      aria-label={editing ? undefined : `${device.container.name}, ${t(`status.${health.status}`)}. Open details`}
+      aria-label={
+        editing ? undefined : t("{name}, {status}. Open details", { name: t(device.container.name), status: t(`status.${health.status}`) })
+      }
       onClick={open}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -65,15 +67,15 @@ export function DeviceTile({
     >
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-ink">{device.container.name}</h3>
+          <h3 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-ink">{t(device.container.name)}</h3>
           <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
-            {bayLabel(s.halls, device.bay)} · {device.container.variety}
+            {t(bayLabel(s.halls, device.bay))} · {t(device.container.variety)}
           </p>
         </div>
         {editing ? (
           <button
             type="button"
-            aria-label={`Drag ${device.container.name}`}
+            aria-label={t("Drag {name}", { name: t(device.container.name) })}
             className="-mr-1.5 -mt-1 flex size-8 cursor-grab touch-none items-center justify-center rounded-lg text-subtle hover:bg-muted hover:text-ink active:cursor-grabbing"
             {...handleProps}
           >
@@ -88,12 +90,12 @@ export function DeviceTile({
         {health.reasons.length ? (
           <>
             <tone.icon className="size-3.5 shrink-0" strokeWidth={2} />
-            <span className="truncate">{health.reasons[0].text}</span>
+            <span className="truncate">{t(health.reasons[0].text)}</span>
           </>
         ) : (
           <>
             <CircleCheck className="size-3.5 shrink-0 text-success" strokeWidth={2} />
-            All readings within range
+            {t("All readings within range")}
           </>
         )}
       </p>
@@ -114,9 +116,9 @@ export function DeviceTile({
               </dd>
               <dd className="mt-1 truncate text-[11.5px] text-subtle tabular">
                 {sub
-                  ? `${fmt(sub.kind, r[sub.id])}% RH`
+                  ? t("{v}% RH", { v: fmt(sub.kind, r[sub.id]) })
                   : main.kind === "h2s" && h2sBase !== undefined
-                    ? `Baseline ${fmt("h2s", h2sBase)}`
+                    ? t("Baseline {v}", { v: fmt("h2s", h2sBase) })
                     : HARDWARE[main.kind]}
               </dd>
             </div>
@@ -126,8 +128,8 @@ export function DeviceTile({
 
       <div className="mt-4">
         <div className="mb-1 flex items-center justify-between text-[11px] text-subtle">
-          <span>{METRICS[trendCh.kind].short} · 24 h</span>
-          {showThreshold && <span className="text-warning">Watch {s.thresholds.h2sWatch} ppm</span>}
+          <span>{t("{metric} · 24 h", { metric: t(METRICS[trendCh.kind].short) })}</span>
+          {showThreshold && <span className="text-warning">{t("Watch {n} ppm", { n: s.thresholds.h2sWatch })}</span>}
         </div>
         <Sparkline
           points={trend}
@@ -154,7 +156,7 @@ export function DeviceTile({
                 </span>
               </TooltipTrigger>
               <TooltipContent>
-                {meta.label} · {a.on ? "On" : "Off"} · {a.mode === "auto" ? a.reason : "Manual"}
+                {t(meta.label)} · {a.on ? t("act.on") : t("act.off")} · {a.mode === "auto" ? t(a.reason) : t("act.manual")}
               </TooltipContent>
             </Tooltip>
           );

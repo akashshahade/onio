@@ -59,14 +59,18 @@ export default function OverviewPage() {
   return (
     <PageContainer>
       <PageHeader
-        title={`${greeting(s.now)}, ${USERS[s.role].first}`}
-        description={`${WAREHOUSE.name} · ${devices.length} ${devices.length === 1 ? "container" : "containers"} · ${WAREHOUSE.storage.toLowerCase()}`}
+        title={t("{greeting}, {name}", { greeting: t(greeting(s.now)), name: t(USERS[s.role].first) })}
+        description={t(devices.length === 1 ? "{warehouse} · {n} container · {storage}" : "{warehouse} · {n} containers · {storage}", {
+          warehouse: t(WAREHOUSE.name),
+          n: devices.length,
+          storage: t(WAREHOUSE.storage.toLowerCase()),
+        })}
         actions={
           <>
             <Button asChild variant="outline">
               <Link href="/warehouse">
                 <MapIcon />
-                Warehouse map
+                {t("Warehouse map")}
               </Link>
             </Button>
             <AddDeviceDialog>
@@ -89,11 +93,11 @@ export default function OverviewPage() {
           <span className="text-[13px] text-subtle tabular">{devices.length}</span>
           <div className="ml-auto flex items-center gap-2">
             {!editing && (
-              <div className="flex h-8 rounded-lg bg-muted p-[3px] text-[12.5px] font-medium" role="group" aria-label="Filter containers">
+              <div className="flex h-8 rounded-lg bg-muted p-[3px] text-[12.5px] font-medium" role="group" aria-label={t("Filter containers")}>
                 {(
                   [
-                    ["all", "All"],
-                    ["attention", `Needs attention · ${attention.length}`],
+                    ["all", t("All")],
+                    ["attention", t("Needs attention · {n}", { n: attention.length })],
                   ] as const
                 ).map(([k, label]) => (
                   <button
@@ -117,15 +121,15 @@ export default function OverviewPage() {
 
         {editing && (
           <p className="mb-4 rounded-xl border border-dashed bg-background px-4 py-2.5 text-[12.5px] text-muted-foreground">
-            Drag cards by the handle to reorder. Keyboard: focus a handle, press Space, use arrow keys, press Space again. Order saves automatically.
+            {t("Drag cards by the handle to reorder. Keyboard: focus a handle, press Space, use arrow keys, press Space again. Order saves automatically.")}
           </p>
         )}
 
         {shown.length === 0 ? (
           <div className="flex flex-col items-center rounded-2xl border bg-card px-6 py-14 text-center">
             <CircleCheck className="size-6 text-success" strokeWidth={1.8} />
-            <p className="mt-3 text-[14px] font-medium text-ink">Nothing needs attention</p>
-            <p className="mt-1 text-[13px] text-muted-foreground">Every container is within its healthy range.</p>
+            <p className="mt-3 text-[14px] font-medium text-ink">{t("Nothing needs attention")}</p>
+            <p className="mt-1 text-[13px] text-muted-foreground">{t("Every container is within its healthy range.")}</p>
           </div>
         ) : (
           <DndContext id="overview-dnd" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -143,9 +147,9 @@ export default function OverviewPage() {
                       <span className="flex size-10 items-center justify-center rounded-full bg-background shadow-xs ring-1 ring-border">
                         <Plus className="size-4 text-ink" />
                       </span>
-                      <span className="mt-3 text-[13.5px] font-medium text-ink">Add a module</span>
+                      <span className="mt-3 text-[13.5px] font-medium text-ink">{t("Add a module")}</span>
                       <span className="mt-1 max-w-[220px] text-[12.5px] leading-relaxed text-muted-foreground">
-                        One module per container. New sensors appear here automatically.
+                        {t("One module per container. New sensors appear here automatically.")}
                       </span>
                     </button>
                   </AddDeviceDialog>
@@ -217,13 +221,13 @@ function Summary({ s, devices, attention, health }: { s: KoshaState; devices: De
   const healthy = statuses.filter((x) => x === "healthy").length;
   const headline =
     overall === "healthy"
-      ? "All containers healthy"
+      ? t("All containers healthy")
       : overall === "offline"
-        ? "All containers offline"
-        : `${attention.length} ${attention.length === 1 ? "container needs" : "containers need"} attention`;
+        ? t("All containers offline")
+        : t(attention.length === 1 ? "{n} container needs attention" : "{n} containers need attention", { n: attention.length });
 
   return (
-    <section className="overflow-hidden rounded-2xl border bg-card shadow-xs" aria-label="Warehouse summary">
+    <section className="overflow-hidden rounded-2xl border bg-card shadow-xs" aria-label={t("Warehouse summary")}>
       <div className="flex items-center gap-2 border-b px-5 py-3 text-[13px]">
         <span className={cn("relative flex size-2 rounded-full", STATUS_TONE[overall].dot)}>
           {overall !== "healthy" && overall !== "offline" && (
@@ -232,22 +236,27 @@ function Summary({ s, devices, attention, health }: { s: KoshaState; devices: De
         </span>
         <span className="font-medium text-ink">{headline}</span>
         <span className="ml-auto text-muted-foreground tabular">
-          {healthy} of {devices.length} healthy
+          {t("{n} of {total} healthy", { n: healthy, total: devices.length })}
         </span>
       </div>
 
       <dl className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
-        <Kpi label={t("kpi.stock")} value={stock.toFixed(2)} unit="t" sub={`${devices.length} ${devices.length === 1 ? "container" : "containers"}`} />
-        <Kpi label={t("kpi.temp")} value={temp?.toFixed(1) ?? "—"} unit="°C" sub="Ideal 25–30 °C">
+        <Kpi
+          label={t("kpi.stock")}
+          value={stock.toFixed(2)}
+          unit={t("t")}
+          sub={t(devices.length === 1 ? "{n} container" : "{n} containers", { n: devices.length })}
+        />
+        <Kpi label={t("kpi.temp")} value={temp?.toFixed(1) ?? "—"} unit="°C" sub={t("Ideal 25–30 °C")}>
           <RangeMeter value={temp} min={15} max={40} lo={25} hi={30} />
         </Kpi>
-        <Kpi label={t("kpi.rh")} value={rh?.toFixed(0) ?? "—"} unit="%" sub="Ideal 65–70%">
+        <Kpi label={t("kpi.rh")} value={rh?.toFixed(0) ?? "—"} unit="%" sub={t("Ideal 65–70%")}>
           <RangeMeter value={rh} min={40} max={90} lo={65} hi={70} />
         </Kpi>
         <Kpi
           label={t("kpi.alerts")}
           value={String(open.length)}
-          sub={open.length ? `${critical} critical` : "All clear"}
+          sub={open.length ? t("{n} critical", { n: critical }) : t("All clear")}
           subClassName={critical ? "text-destructive" : open.length === 0 ? "text-success" : undefined}
         />
       </dl>
@@ -305,9 +314,9 @@ function Activity({ s }: { s: KoshaState }) {
               <button type="button" onClick={() => actions.select(a.deviceId)} className="flex w-full items-start gap-3 px-5 py-3 text-left transition-colors hover:bg-[#fafafa]">
                 <SeverityIcon severity={a.severity} className="size-7" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-medium text-ink">{a.title}</span>
+                  <span className="block truncate text-[13px] font-medium text-ink">{t(a.title)}</span>
                   <span className="block truncate text-[12px] text-muted-foreground">
-                    {d?.container.name} · {a.state === "open" ? "Open" : a.state === "acknowledged" ? "Acknowledged" : "Resolved"}
+                    {d && t(d.container.name)} · {t(a.state === "open" ? "Open" : a.state === "acknowledged" ? "Acknowledged" : "Resolved")}
                   </span>
                 </span>
                 <span className="shrink-0 text-[11.5px] text-subtle tabular">{timeAgo(a.ts, Math.max(now, s.now))}</span>
@@ -329,7 +338,7 @@ function Equipment({ devices }: { devices: Device[] }) {
       <div className="flex items-center justify-between border-b px-5 py-3.5">
         <h2 className="text-[14px] font-semibold text-ink">{t("overview.equipment")}</h2>
         <span className="text-[12.5px] text-muted-foreground tabular">
-          {on.length} of {all.length} on
+          {t("{n} of {total} on", { n: on.length, total: all.length })}
         </span>
       </div>
       {on.length ? (
@@ -344,25 +353,27 @@ function Equipment({ devices }: { devices: Device[] }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-medium text-ink">
-                      {meta.label} · {d.container.name}
+                      {t(meta.label)} · {t(d.container.name)}
                     </span>
                     <span className="block truncate text-[12px] text-muted-foreground">
-                      {a.mode === "manual" ? "Manual override" : a.reason}
+                      {t(a.mode === "manual" ? "Manual override" : a.reason)}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[11.5px] text-subtle tabular">since {formatTime(a.since)}</span>
+                  <span className="shrink-0 text-[11.5px] text-subtle tabular">{t("since {time}", { time: formatTime(a.since) })}</span>
                 </button>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">Everything is on standby. Relays switch on automatically when needed.</p>
+        <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">
+          {t("Everything is on standby. Relays switch on automatically when needed.")}
+        </p>
       )}
       <p className="border-t px-5 py-3 text-[12px] text-subtle">
-        {all.length - on.length} on standby ·{" "}
+        {t("{n} on standby", { n: all.length - on.length })} ·{" "}
         <Link href="/automation" className="font-medium text-primary-strong hover:underline">
-          Automation rules
+          {t("Automation rules")}
         </Link>
       </p>
     </section>

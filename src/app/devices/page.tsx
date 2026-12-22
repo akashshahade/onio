@@ -38,8 +38,8 @@ export default function DevicesPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Devices"
-        description="Every Onio module in this warehouse. Modules describe their own sensors and relays, so new hardware shows up without setup."
+        title={t("nav.devices")}
+        description={t("Every Onio module in this warehouse. Modules describe their own sensors and relays, so new hardware shows up without setup.")}
         actions={
           <AddDeviceDialog>
             <Button>
@@ -55,15 +55,15 @@ export default function DevicesPage() {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead>Module</TableHead>
-                <TableHead>Container</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Sensors</TableHead>
-                <TableHead>Relays</TableHead>
-                <TableHead>Signal</TableHead>
-                <TableHead>Last seen</TableHead>
+                <TableHead>{t("Module")}</TableHead>
+                <TableHead>{t("Container")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
+                <TableHead>{t("Sensors")}</TableHead>
+                <TableHead>{t("Relays")}</TableHead>
+                <TableHead>{t("Signal")}</TableHead>
+                <TableHead>{t("Last seen")}</TableHead>
                 <TableHead className="w-10">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -78,15 +78,15 @@ export default function DevicesPage() {
                       <div>
                         <p className="font-mono text-[12.5px] font-medium text-ink">{d.id}</p>
                         <p className="text-[12px] text-muted-foreground">
-                          {d.model}
-                          {s.role === "admin" && ` · fw ${d.firmware}`}
+                          {t(d.model)}
+                          {s.role === "admin" && ` · ${t("fw {v}", { v: d.firmware })}`}
                         </p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <p className="text-[13px] font-medium text-ink">{d.container.name}</p>
-                    <p className="text-[12px] text-muted-foreground">{bayLabel(s.halls, d.bay)}</p>
+                    <p className="text-[13px] font-medium text-ink">{t(d.container.name)}</p>
+                    <p className="text-[12px] text-muted-foreground">{t(bayLabel(s.halls, d.bay))}</p>
                   </TableCell>
                   <TableCell>
                     <StatusPill status={healthOf(s, d).status} size="sm" />
@@ -114,7 +114,7 @@ export default function DevicesPage() {
                         return (
                           <span
                             key={a.id}
-                            title={`Relay ${a.relay} · ${A.label} · ${a.on ? "on" : "off"}`}
+                            title={t("Relay {n} · {label} · {state}", { n: a.relay, label: t(A.label), state: t(a.on ? "on" : "off") })}
                             className={a.on ? "flex size-6 items-center justify-center rounded-md bg-primary-soft text-primary-strong" : "flex size-6 items-center justify-center rounded-md bg-muted text-subtle"}
                           >
                             <A.icon className="size-3.5" strokeWidth={1.9} />
@@ -133,19 +133,19 @@ export default function DevicesPage() {
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon-xs" aria-label={`Actions for ${d.id}`}>
+                        <Button variant="ghost" size="icon-xs" aria-label={t("Actions for {id}", { id: d.id })}>
                           <MoreHorizontal />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => actions.select(d.id)}>
                           <PanelRightOpen />
-                          Open details
+                          {t("Open details")}
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>
                           <Link href="/warehouse">
                             <MapPin />
-                            Move on map
+                            {t("Move on map")}
                           </Link>
                         </DropdownMenuItem>
                         {s.role === "admin" && (
@@ -153,7 +153,7 @@ export default function DevicesPage() {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(d)}>
                               <Trash2 />
-                              Remove module
+                              {t("Remove module")}
                             </DropdownMenuItem>
                           </>
                         )}
@@ -168,8 +168,8 @@ export default function DevicesPage() {
         {s.devices.length === 0 && (
           <div className="flex flex-col items-center px-6 py-14 text-center">
             <Boxes className="size-6 text-subtle" />
-            <p className="mt-3 text-[14px] font-medium text-ink">No modules yet</p>
-            <p className="mt-1 text-[13px] text-muted-foreground">Pair your first module to start monitoring a container.</p>
+            <p className="mt-3 text-[14px] font-medium text-ink">{t("No modules yet")}</p>
+            <p className="mt-1 text-[13px] text-muted-foreground">{t("Pair your first module to start monitoring a container.")}</p>
           </div>
         )}
       </div>
@@ -182,8 +182,8 @@ export default function DevicesPage() {
         ].map((x) => (
           <div key={x.n} className="rounded-2xl border bg-card p-5 shadow-xs">
             <p className="font-mono text-[11px] text-subtle">{x.n}</p>
-            <p className="mt-2 text-[14px] font-semibold text-ink">{x.title}</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{x.body}</p>
+            <p className="mt-2 text-[14px] font-semibold text-ink">{t(x.title)}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{t(x.body)}</p>
           </div>
         ))}
       </section>
@@ -191,22 +191,24 @@ export default function DevicesPage() {
       <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {removing?.id}?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Remove {id}?", { id: removing?.id ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              {removing?.container.name} will stop being monitored and its relays will return to their local default (off). History is kept for 90 days.
+              {t("{name} will stop being monitored and its relays will return to their local default (off). History is kept for 90 days.", {
+                name: removing ? t(removing.container.name) : "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
                 if (!removing) return;
                 actions.removeDevice(removing.id);
-                toast.success(`${removing.id} removed`);
+                toast.success(t("{id} removed", { id: removing.id }));
               }}
             >
-              Remove module
+              {t("Remove module")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

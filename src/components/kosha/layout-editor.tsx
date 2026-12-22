@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { actions, validBay, type KoshaState } from "@/lib/store";
+import { actions, useT, validBay, type KoshaState } from "@/lib/store";
 import type { Hall } from "@/lib/types";
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n) || lo));
 
 export function LayoutEditor({ s, children }: { s: KoshaState; children: React.ReactNode }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Hall[]>(s.halls);
 
@@ -29,8 +30,10 @@ export function LayoutEditor({ s, children }: { s: KoshaState; children: React.R
     const halls = draft.map((h) => ({ ...h, name: h.name.trim() || "Untitled hall" }));
     actions.setHalls(halls);
     setOpen(false);
-    toast.success("Layout saved", {
-      description: displaced.length ? `${displaced.length} container moved to Unassigned.` : `${halls.length} ${halls.length === 1 ? "hall" : "halls"}, ${halls.reduce((a, h) => a + h.rows * h.cols, 0)} bays.`,
+    toast.success(t("Layout saved"), {
+      description: displaced.length
+        ? t("{n} container moved to Unassigned.", { n: displaced.length })
+        : t(halls.length === 1 ? "{n} hall, {bays} bays." : "{n} halls, {bays} bays.", { n: halls.length, bays: halls.reduce((a, h) => a + h.rows * h.cols, 0) }),
     });
   }
 
@@ -39,21 +42,21 @@ export function LayoutEditor({ s, children }: { s: KoshaState; children: React.R
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Warehouse layout</SheetTitle>
-          <SheetDescription>Match halls and bays to your floor. Each bay holds one 5 × 5 ft container.</SheetDescription>
+          <SheetTitle>{t("Warehouse layout")}</SheetTitle>
+          <SheetDescription>{t("Match halls and bays to your floor. Each bay holds one 5 × 5 ft container.")}</SheetDescription>
         </SheetHeader>
         <div className="flex-1 space-y-3 overflow-y-auto px-6 py-5">
           {draft.map((h, i) => (
             <div key={h.id} className="rounded-xl border p-4">
               <div className="flex items-end gap-2">
                 <div className="grid flex-1 gap-1.5">
-                  <Label htmlFor={`hall-${h.id}`}>Hall {i + 1} name</Label>
+                  <Label htmlFor={`hall-${h.id}`}>{t("Hall {n} name", { n: i + 1 })}</Label>
                   <Input id={`hall-${h.id}`} value={h.name} onChange={(e) => patch(h.id, { name: e.target.value })} />
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Remove ${h.name}`}
+                  aria-label={t("Remove {name}", { name: t(h.name) })}
                   disabled={draft.length === 1}
                   onClick={() => setDraft((d) => d.filter((x) => x.id !== h.id))}
                 >
@@ -62,7 +65,7 @@ export function LayoutEditor({ s, children }: { s: KoshaState; children: React.R
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5">
-                  <Label htmlFor={`rows-${h.id}`}>Rows</Label>
+                  <Label htmlFor={`rows-${h.id}`}>{t("Rows")}</Label>
                   <Input
                     id={`rows-${h.id}`}
                     type="number"
@@ -74,7 +77,7 @@ export function LayoutEditor({ s, children }: { s: KoshaState; children: React.R
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label htmlFor={`cols-${h.id}`}>Bays per row</Label>
+                  <Label htmlFor={`cols-${h.id}`}>{t("Bays per row")}</Label>
                   <Input
                     id={`cols-${h.id}`}
                     type="number"
@@ -87,7 +90,7 @@ export function LayoutEditor({ s, children }: { s: KoshaState; children: React.R
                 </div>
               </div>
               <p className="mt-2 text-[12px] text-muted-foreground tabular">
-                {h.rows * h.cols} bays · about {((h.rows * h.cols * 2.75) | 0).toLocaleString("en-IN")} t capacity
+                {t("{bays} bays · about {cap} t capacity", { bays: h.rows * h.cols, cap: ((h.rows * h.cols * 2.75) | 0).toLocaleString("en-IN") })}
               </p>
             </div>
           ))}
@@ -97,20 +100,24 @@ export function LayoutEditor({ s, children }: { s: KoshaState; children: React.R
             onClick={() => setDraft((d) => [...d, { id: `h${Date.now().toString(36)}`, name: `Hall ${d.length + 1}`, rows: 2, cols: 4 }])}
           >
             <Plus />
-            Add hall
+            {t("Add hall")}
           </Button>
           {displaced.length > 0 && (
             <p className="rounded-lg bg-warning-soft px-3 py-2 text-[12.5px] text-warning">
-              {displaced.map((d) => d.container.name).join(", ")} will move to Unassigned because {displaced.length === 1 ? "its bay" : "their bays"} no longer
-              exist.
+              {t(
+                displaced.length === 1
+                  ? "{names} will move to Unassigned because its bay no longer exists."
+                  : "{names} will move to Unassigned because their bays no longer exist.",
+                { names: displaced.map((d) => t(d.container.name)).join(", ") },
+              )}
             </p>
           )}
         </div>
         <div className="flex justify-end gap-2 border-t px-6 py-4">
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {t("Cancel")}
           </Button>
-          <Button onClick={save}>Save layout</Button>
+          <Button onClick={save}>{t("Save layout")}</Button>
         </div>
       </SheetContent>
     </Sheet>

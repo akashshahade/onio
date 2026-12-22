@@ -63,8 +63,9 @@ export default function WarehousePage() {
     if (!d || d.bay === target) return;
     const swapped = target ? byBay.get(target) : undefined;
     actions.moveToBay(id, target);
-    toast.success(target ? `${d.container.name} placed at ${bayLabel(s.halls, target)}` : `${d.container.name} moved to Unassigned`, {
-      description: swapped ? `Swapped with ${swapped.container.name}.` : undefined,
+    const name = t(d.container.name);
+    toast.success(target ? t("{name} placed at {bay}", { name, bay: t(bayLabel(s.halls, target)) }) : t("{name} moved to Unassigned", { name }), {
+      description: swapped ? t("Swapped with {name}.", { name: t(swapped.container.name) }) : undefined,
     });
   }
 
@@ -72,13 +73,13 @@ export default function WarehousePage() {
     <PageContainer className="max-w-[1360px]">
       <PageHeader
         title={t("warehouse.title")}
-        description="A top-down view of your floor. Drag containers to match where they actually stand."
+        description={t("A top-down view of your floor. Drag containers to match where they actually stand.")}
         actions={
           <>
             <LayoutEditor s={s}>
               <Button variant="outline">
                 <LayoutPanelTop />
-                Edit layout
+                {t("Edit layout")}
               </Button>
             </LayoutEditor>
             <AddDeviceDialog>
@@ -101,7 +102,7 @@ export default function WarehousePage() {
         ))}
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full border border-dashed border-subtle" />
-          Empty bays
+          {t("Empty bays")}
           <span className="font-medium text-ink tabular">{totalBays - byBay.size}</span>
         </span>
       </div>
@@ -124,14 +125,15 @@ export default function WarehousePage() {
 }
 
 function HallPlan({ s, hall, byBay }: { s: KoshaState; hall: Hall; byBay: Map<string, Device> }) {
+  const t = useT();
   const used = [...byBay.keys()].filter((k) => k.startsWith(`${hall.id}:`)).length;
   return (
     <section className="rounded-2xl border bg-card shadow-xs">
       <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
         <div>
-          <h2 className="text-[14px] font-semibold text-ink">{hall.name}</h2>
+          <h2 className="text-[14px] font-semibold text-ink">{t(hall.name)}</h2>
           <p className="text-[12.5px] text-muted-foreground tabular">
-            {hall.rows} × {hall.cols} bays · {used} occupied
+            {t("{rows} × {cols} bays · {used} occupied", { rows: hall.rows, cols: hall.cols, used })}
           </p>
         </div>
       </div>
@@ -150,7 +152,7 @@ function HallPlan({ s, hall, byBay }: { s: KoshaState; hall: Hall; byBay: Map<st
           </div>
           <span className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground shadow-xs">
             <DoorOpen className="size-3" />
-            Entrance
+            {t("Entrance")}
           </span>
         </div>
       </div>
@@ -172,6 +174,7 @@ function Row({ s, hall, r, byBay }: { s: KoshaState; hall: Hall; r: number; byBa
 
 function Bay({ id, code, s, device }: { id: string; code: string; s: KoshaState; device?: Device }) {
   const { setNodeRef, isOver, active } = useDroppable({ id });
+  const t = useT();
   return (
     <div
       ref={setNodeRef}
@@ -187,7 +190,7 @@ function Bay({ id, code, s, device }: { id: string; code: string; s: KoshaState;
       ) : (
         <div className="flex h-full flex-col justify-between p-3">
           <span className="font-mono text-[11px] text-subtle">{code}</span>
-          <span className="self-center pb-6 text-[12px] text-subtle">{active ? "Drop here" : "Empty"}</span>
+          <span className="self-center pb-6 text-[12px] text-subtle">{t(active ? "Drop here" : "Empty")}</span>
         </div>
       )}
     </div>
@@ -220,7 +223,7 @@ function BayCard({ s, device, overlay }: { s: KoshaState; device: Device; overla
     <button
       type="button"
       onClick={() => actions.select(device.id)}
-      aria-label={`${device.container.name}, ${t(`status.${h.status}`)}. Open details or drag to move`}
+      aria-label={t("{name}, {status}. Open details or drag to move", { name: t(device.container.name), status: t(`status.${h.status}`) })}
       className={cn(
         "flex h-full w-full cursor-grab flex-col rounded-xl border bg-background p-3 text-left shadow-xs transition-[box-shadow,border-color] hover:shadow-md active:cursor-grabbing",
         h.status !== "healthy" && tone.border,
@@ -236,8 +239,8 @@ function BayCard({ s, device, overlay }: { s: KoshaState; device: Device; overla
           {t(`status.${h.status}`)}
         </span>
       </span>
-      <span className="mt-1.5 truncate text-[13.5px] font-semibold tracking-[-0.015em] text-ink">{device.container.name}</span>
-      <span className="truncate text-[11.5px] text-muted-foreground">{device.container.variety}</span>
+      <span className="mt-1.5 truncate text-[13.5px] font-semibold tracking-[-0.015em] text-ink">{t(device.container.name)}</span>
+      <span className="truncate text-[11.5px] text-muted-foreground">{t(device.container.variety)}</span>
       <span className="mt-auto grid grid-cols-3 gap-1 pt-2">
         {vals.map((x) => (
           <span key={x.l} className="min-w-0">
@@ -245,7 +248,7 @@ function BayCard({ s, device, overlay }: { s: KoshaState; device: Device; overla
               {fmt(x.k, x.v)}
               <span className="text-[10.5px] font-medium text-muted-foreground">{x.u}</span>
             </span>
-            <span className="block truncate text-[10.5px] text-subtle">{x.l}</span>
+            <span className="block truncate text-[10.5px] text-subtle">{t(x.l)}</span>
           </span>
         ))}
       </span>
@@ -255,7 +258,7 @@ function BayCard({ s, device, overlay }: { s: KoshaState; device: Device; overla
           return (
             <span
               key={a.id}
-              title={`${meta.label} ${a.on ? "on" : "off"}`}
+              title={t(a.on ? "{label} on" : "{label} off", { label: t(meta.label) })}
               className={cn("flex size-5 items-center justify-center rounded-md", a.on ? "bg-primary-soft text-primary-strong" : "text-[#c7c7c7]")}
             >
               <meta.icon className="size-3" strokeWidth={2} />
@@ -269,15 +272,16 @@ function BayCard({ s, device, overlay }: { s: KoshaState; device: Device; overla
 
 function Tray({ s, devices }: { s: KoshaState; devices: Device[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: TRAY });
+  const t = useT();
   return (
     <aside
       ref={setNodeRef}
       className={cn("h-fit rounded-2xl border bg-card shadow-xs transition-colors xl:sticky xl:top-20", isOver && "border-primary/50 bg-primary-soft/40")}
-      aria-label="Unassigned modules"
+      aria-label={t("Unassigned modules")}
     >
       <div className="border-b px-5 py-3.5">
-        <h2 className="text-[14px] font-semibold text-ink">Unassigned</h2>
-        <p className="text-[12.5px] text-muted-foreground">New modules land here. Drag one onto a bay.</p>
+        <h2 className="text-[14px] font-semibold text-ink">{t("Unassigned")}</h2>
+        <p className="text-[12.5px] text-muted-foreground">{t("New modules land here. Drag one onto a bay.")}</p>
       </div>
       <div className="space-y-2.5 p-3">
         {devices.length ? (
@@ -288,10 +292,10 @@ function Tray({ s, devices }: { s: KoshaState; devices: Device[] }) {
           ))
         ) : (
           <div className="rounded-xl border border-dashed px-4 py-6 text-center">
-            <p className="text-[12.5px] text-muted-foreground">All modules are placed.</p>
+            <p className="text-[12.5px] text-muted-foreground">{t("All modules are placed.")}</p>
             <AddDeviceDialog>
               <Button variant="link" size="sm" className="mt-1 h-auto text-[12.5px]">
-                Pair a new module
+                {t("Pair a new module")}
               </Button>
             </AddDeviceDialog>
           </div>

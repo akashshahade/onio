@@ -4,8 +4,11 @@ import { useId } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { METRICS, PROBES, fmt } from "@/lib/catalog";
+import { intlLocale } from "@/lib/i18n";
 import { downsample } from "@/lib/sim";
+import { useT } from "@/lib/store";
 import type { Device, MetricKind, Point, Thresholds } from "@/lib/types";
+import { formatDateTime, formatTime } from "@/lib/utils";
 
 export type Range = "1h" | "24h" | "7d";
 export const RANGE_MS: Record<Range, number> = { "1h": 3600e3, "24h": 24 * 3600e3, "7d": 7 * 24 * 3600e3 };
@@ -13,10 +16,7 @@ export const RANGE_MS: Record<Range, number> = { "1h": 3600e3, "24h": 24 * 3600e
 const IDEAL: Partial<Record<MetricKind, [number, number]>> = { temperature: [25, 30], humidity: [65, 70] };
 
 function tickFormat(range: Range) {
-  return (t: number) =>
-    range === "7d"
-      ? new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-      : new Date(t).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return (t: number) => (range === "7d" ? new Date(t).toLocaleDateString(intlLocale(), { day: "numeric", month: "short" }) : formatTime(t));
 }
 
 export function ReadingChart({
@@ -37,6 +37,7 @@ export function ReadingChart({
   height?: number;
 }) {
   const gid = useId();
+  const t = useT();
   const meta = METRICS[kind];
   const channels = device.channels.filter((c) => c.kind === kind);
   const from = now - RANGE_MS[range];
@@ -61,7 +62,7 @@ export function ReadingChart({
   if (!rows.length) {
     return (
       <div style={{ height }} className="flex items-center justify-center text-[12.5px] text-muted-foreground">
-        Collecting data. The first readings appear within a minute.
+        {t("Collecting data. The first readings appear within a minute.")}
       </div>
     );
   }
@@ -104,7 +105,7 @@ export function ReadingChart({
               stroke="#B86E00"
               strokeDasharray="4 4"
               strokeOpacity={0.7}
-              label={{ value: "Watch", position: "insideTopRight", fill: "#B86E00", fontSize: 10.5 }}
+              label={{ value: t("status.watch"), position: "insideTopRight", fill: "#B86E00", fontSize: 10.5 }}
             />
           )}
           {showCritical && (
@@ -113,7 +114,7 @@ export function ReadingChart({
               stroke="#D92D20"
               strokeDasharray="4 4"
               strokeOpacity={0.7}
-              label={{ value: "Spoilage", position: "insideTopRight", fill: "#D92D20", fontSize: 10.5 }}
+              label={{ value: t("status.critical"), position: "insideTopRight", fill: "#D92D20", fontSize: 10.5 }}
             />
           )}
           <Tooltip
@@ -123,14 +124,14 @@ export function ReadingChart({
               return (
                 <div className="min-w-[150px] rounded-lg border bg-background px-3 py-2 text-[12px] shadow-md">
                   <p className="mb-1 text-muted-foreground tabular">
-                    {new Date(Number(label)).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}
+                    {formatDateTime(Number(label))}
                   </p>
                   {payload.map((p) => {
                     const ch = channels.find((c) => c.id === p.dataKey);
                     return (
                       <p key={String(p.dataKey)} className="flex items-center gap-2">
                         <span className="size-2 rounded-full" style={{ background: p.color }} />
-                        <span className="flex-1 text-muted-foreground">{ch ? PROBES[ch.probe] : ""}</span>
+                        <span className="flex-1 text-muted-foreground">{ch ? t(PROBES[ch.probe]) : ""}</span>
                         <span className="font-medium text-ink tabular">
                           {fmt(kind, Number(p.value))} {meta.unit}
                         </span>

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { runAutomation } from "./automation";
-import { translate, type TKey } from "./i18n";
+import { setCurrentLang, translate, type TKey, type Vars } from "./i18n";
 import { baseline, evaluate, latestReadings } from "./health";
 import { DEFAULT_AUTOMATION, DEFAULT_HALLS, DEFAULT_THRESHOLDS, seedAlerts, seedDevices } from "./seed";
 import { generateHistory, HISTORY_MS, LIVE_MS, sample } from "./sim";
@@ -97,6 +97,7 @@ function init(): KoshaState {
   const ids = devices.map((d) => d.id);
   const order = [...(saved.order ?? []).filter((id) => ids.includes(id)), ...ids.filter((id) => !saved.order?.includes(id))];
   const automation = saved.automation ?? DEFAULT_AUTOMATION;
+  setCurrentLang(saved.lang ?? "en");
 
   return {
     now: anchor,
@@ -181,7 +182,7 @@ export function useKosha() {
 export function useT() {
   const s = useKosha();
   const lang = s?.lang ?? "en";
-  return (key: TKey | (string & {}), fallback?: string) => translate(lang, key, fallback);
+  return (key: TKey | (string & {}), vars?: Vars | string) => translate(lang, key, vars);
 }
 
 /** Developer/admin sees firmware, network internals, rules and layout editing. */
@@ -225,7 +226,10 @@ const patchDevice = (id: string, fn: (d: Device) => Device) =>
 
 export const actions = {
   select: (id: string | null) => set((s) => (id ? { ...s, selectedId: id, sheetOpen: true } : { ...s, sheetOpen: false }), false),
-  setLang: (lang: Lang) => set((s) => ({ ...s, lang })),
+  setLang: (lang: Lang) => {
+    setCurrentLang(lang);
+    set((s) => ({ ...s, lang }));
+  },
   setRole: (role: Role) => set((s) => ({ ...s, role })),
   dismiss: (key: string) => set((s) => ({ ...s, dismissed: [...s.dismissed, key] }), false),
   setOrder: (order: string[]) => set((s) => ({ ...s, order })),

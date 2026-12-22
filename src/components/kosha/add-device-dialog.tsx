@@ -12,7 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ACTUATORS, VARIETIES, capacityKg } from "@/lib/catalog";
 import { STANDARD_CHANNELS, standardActuators } from "@/lib/seed";
-import { actions, useKosha } from "@/lib/store";
+import type { Vars } from "@/lib/i18n";
+import { actions, useKosha, useT } from "@/lib/store";
 import type { ActuatorKind, Channel, Device } from "@/lib/types";
 
 const SENSOR_OPTIONS = [
@@ -38,6 +39,7 @@ function initial(nextId: string) {
 
 export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
   const s = useKosha();
+  const t = useT();
   const router = useRouter();
   const nums = (s?.devices ?? []).map((d) => Number(d.id.replace(/\D/g, ""))).filter(Boolean);
   const nextId = `KSH-${Math.max(1043, ...nums) + 1}`;
@@ -45,7 +47,7 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
 
   const [open, setOpen] = useState(false);
   const [f, setF] = useState(() => initial(nextId));
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ text: string; vars?: Vars } | null>(null);
 
   function onOpenChange(o: boolean) {
     if (o) {
@@ -59,13 +61,13 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
     e.preventDefault();
     if (!s) return;
     const id = f.id.trim().toUpperCase();
-    if (!/^KSH-\d{4}$/.test(id)) return setError("Module ID looks like KSH-1044. You'll find it on the label under the lid.");
-    if (s.devices.some((d) => d.id === id)) return setError(`${id} is already paired.`);
-    if (!/^\d{6}$/.test(f.code)) return setError("Enter the 6-digit pairing code shown on the module label.");
-    if (!f.name.trim()) return setError("Give the container a name so your team can find it.");
+    if (!/^KSH-\d{4}$/.test(id)) return setError({ text: "Module ID looks like KSH-1044. You'll find it on the label under the lid." });
+    if (s.devices.some((d) => d.id === id)) return setError({ text: "{id} is already paired.", vars: { id } });
+    if (!/^\d{6}$/.test(f.code)) return setError({ text: "Enter the 6-digit pairing code shown on the module label." });
+    if (!f.name.trim()) return setError({ text: "Give the container a name so your team can find it." });
     const load = Number(f.load);
-    if (!Number.isFinite(load) || load <= 0 || load > 10000) return setError("Load should be between 1 and 10,000 kg.");
-    if (!f.sensors.sht && !f.sensors.h2s && !f.sensors.co2 && !f.sensors.nh3) return setError("Select at least one sensor.");
+    if (!Number.isFinite(load) || load <= 0 || load > 10000) return setError({ text: "Load should be between 1 and 10,000 kg." });
+    if (!f.sensors.sht && !f.sensors.h2s && !f.sensors.co2 && !f.sensors.nh3) return setError({ text: "Select at least one sensor." });
 
     const now = Date.now();
     const channels: Channel[] = [
@@ -91,9 +93,9 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
     };
     actions.addDevice(device);
     setOpen(false);
-    toast.success(`${id} paired`, {
-      description: `${device.container.name} is live. Place it on the warehouse map.`,
-      action: { label: "Open map", onClick: () => router.push("/warehouse") },
+    toast.success(t("{id} paired", { id }), {
+      description: t("{name} is live. Place it on the warehouse map.", { name: t(device.container.name) }),
+      action: { label: t("Open map"), onClick: () => router.push("/warehouse") },
     });
   }
 
@@ -105,24 +107,24 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[520px]">
         <form onSubmit={submit} className="grid gap-5" noValidate>
           <DialogHeader>
-            <DialogTitle>Add a module</DialogTitle>
+            <DialogTitle>{t("Add a module")}</DialogTitle>
             <DialogDescription>
-              Power on the module near its container. It announces its sensors when it connects, and the dashboard builds its card automatically.
+              {t("Power on the module near its container. It announces its sensors when it connects, and the dashboard builds its card automatically.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="dev-id">Module ID</Label>
+              <Label htmlFor="dev-id">{t("Module ID")}</Label>
               <Input id="dev-id" value={f.id} onChange={(e) => set("id", e.target.value)} className="font-mono uppercase" autoComplete="off" />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="dev-code">Pairing code</Label>
+              <Label htmlFor="dev-code">{t("Pairing code")}</Label>
               <Input
                 id="dev-code"
                 inputMode="numeric"
                 maxLength={6}
-                placeholder="6 digits"
+                placeholder={t("6 digits")}
                 value={f.code}
                 onChange={(e) => set("code", e.target.value.replace(/\D/g, ""))}
                 className="font-mono tracking-[0.2em]"
@@ -130,15 +132,15 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="dev-name">Container name</Label>
+              <Label htmlFor="dev-name">{t("Container name")}</Label>
               <Input id="dev-name" value={f.name} onChange={(e) => set("name", e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="dev-load">Load (kg)</Label>
+              <Label htmlFor="dev-load">{t("Load (kg)")}</Label>
               <Input id="dev-load" inputMode="numeric" value={f.load} onChange={(e) => set("load", e.target.value.replace(/\D/g, ""))} className="tabular" />
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
-              <Label htmlFor="dev-variety">Variety</Label>
+              <Label htmlFor="dev-variety">{t("Variety")}</Label>
               <Select value={f.variety} onValueChange={(v) => set("variety", v)}>
                 <SelectTrigger id="dev-variety" className="w-full">
                   <SelectValue />
@@ -146,7 +148,7 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
                 <SelectContent>
                   {VARIETIES.map((v) => (
                     <SelectItem key={v} value={v}>
-                      {v}
+                      {t(v)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -155,7 +157,7 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
           </div>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-2 text-[13px] font-medium text-ink">Sensors on this module</legend>
+            <legend className="mb-2 text-[13px] font-medium text-ink">{t("Sensors on this module")}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {SENSOR_OPTIONS.map((o) => (
                 <label key={o.id} className="flex cursor-pointer gap-2.5 rounded-xl border px-3 py-2.5 transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-primary/40 has-[[data-state=checked]]:bg-primary-soft/40">
@@ -165,8 +167,8 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
                     className="mt-0.5"
                   />
                   <span>
-                    <span className="block text-[13px] font-medium text-ink">{o.label}</span>
-                    <span className="block text-[12px] text-muted-foreground">{o.help}</span>
+                    <span className="block text-[13px] font-medium text-ink">{t(o.label)}</span>
+                    <span className="block text-[12px] text-muted-foreground">{t(o.help)}</span>
                   </span>
                 </label>
               ))}
@@ -174,7 +176,7 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
           </fieldset>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-2 text-[13px] font-medium text-ink">Relays wired</legend>
+            <legend className="mb-2 text-[13px] font-medium text-ink">{t("Relays wired")}</legend>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(ACTUATORS) as ActuatorKind[]).map((k) => {
                 const meta = ACTUATORS[k];
@@ -182,7 +184,7 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
                   <label key={k} className="flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-primary/40 has-[[data-state=checked]]:bg-primary-soft/40">
                     <Checkbox checked={f.relays[k]} onCheckedChange={(v) => set("relays", { ...f.relays, [k]: v === true })} />
                     <meta.icon className="size-3.5 text-muted-foreground" />
-                    {meta.label}
+                    {t(meta.label)}
                   </label>
                 );
               })}
@@ -191,15 +193,15 @@ export function AddDeviceDialog({ children }: { children: React.ReactNode }) {
 
           {error && (
             <p role="alert" className="rounded-lg bg-destructive-soft px-3 py-2 text-[12.5px] text-destructive">
-              {error}
+              {t(error.text, error.vars)}
             </p>
           )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
-            <Button type="submit">Pair module</Button>
+            <Button type="submit">{t("Pair module")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

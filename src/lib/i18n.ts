@@ -1,3 +1,9 @@
+import { common } from "./locales/common";
+import { data } from "./locales/data";
+import { ops } from "./locales/ops";
+import { overview } from "./locales/overview";
+import { shell } from "./locales/shell";
+import { system } from "./locales/system";
 import type { Lang } from "./types";
 
 export const LANGS: { id: Lang; label: string; native: string }[] = [
@@ -5,6 +11,17 @@ export const LANGS: { id: Lang; label: string; native: string }[] = [
   { id: "hi", label: "Hindi", native: "हिन्दी" },
   { id: "mr", label: "Marathi", native: "मराठी" },
 ];
+
+/** English phrase -> [Hindi, Marathi]. `{name}` placeholders are filled from vars. */
+export type Phrases = Record<string, readonly [string, string]>;
+
+/** Pattern for dynamic text. `{1}`, `{2}`… are the captures, each translated recursively. */
+export type Rule = readonly [RegExp, readonly [string, string]];
+
+export interface Locale {
+  phrases?: Phrases;
+  rules?: readonly Rule[];
+}
 
 const dict = {
   "nav.monitor": ["Monitor", "निगरानी", "देखरेख"],
@@ -48,7 +65,7 @@ const dict = {
   "kpi.rh": ["Avg humidity", "औसत नमी", "सरासरी आर्द्रता"],
   "kpi.stock": ["Stock monitored", "निगरानी में स्टॉक", "देखरेखीतील साठा"],
 
-  "live": ["Live", "लाइव", "लाइव्ह"],
+  live: ["Live", "लाइव", "लाइव्ह"],
   "overview.title": ["Overview", "अवलोकन", "आढावा"],
   "overview.containers": ["Containers", "कंटेनर", "कंटेनर"],
   "overview.arrange": ["Arrange", "क्रम बदलें", "मांडणी बदला"],
@@ -61,10 +78,83 @@ const dict = {
 } as const;
 
 export type TKey = keyof typeof dict;
+export type Vars = Record<string, string | number>;
 
-const index: Record<Lang, number> = { en: 0, hi: 1, mr: 2 };
+const LOCALES: Locale[] = [common, data, overview, shell, ops, system];
+const PHRASES: Phrases = Object.assign({}, ...LOCALES.map((l) => l.phrases ?? {}));
+const RULES: Rule[] = LOCALES.flatMap((l) => l.rules ?? []);
 
-export function translate(lang: Lang, key: TKey | (string & {}), fallback?: string): string {
-  const row = (dict as Record<string, readonly string[]>)[key];
-  return row ? row[index[lang]] : (fallback ?? key);
+const index: Record<Exclude<Lang, "en">, 0 | 1> = { hi: 0, mr: 1 };
+const cache = new Map<string, string>();
+
+function lookup(lang: Exclude<Lang, "en">, text: string, depth = 0): string {
+  const key = `${lang}\u0000${text}`;
+  const hit = cache.get(key);
+  if (hit !== undefined) return hit;
+
+  const out = resolve(lang, text, depth);
+  if (cache.size > 5000) cache.clear();
+  cache.set(key, out);
+  return out;
+}
+
+function resolve(lang: Exclude<Lang, "en">, text: string, depth: number): string {
+  const i = index[lang];
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+
+  const row = (dict as Record<string, readonly string[]>)[trimmed];
+  if (row) return row[i + 1];
+  const phrase = PHRASES[trimmed];
+  if (phrase) return phrase[i];
+  if (depth > 4) return text;
+
+  if (trimmed.includes(" · ")) return trimmed.split(" · ").map((p) => lookup(lang, p, depth + 1)).join(" · ");
+
+  for (const [re, out] of RULES) {
+    const m = trimmed.match(re);
+    if (m) return out[i].replace(/\{(\d)\}/g, (_, n: string) => lookup(lang, m[Number(n)] ?? "", depth + 1));
+  }
+  return text;
+}
+
+function fill(text: string, vars?: Vars) {
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/**
+ * Translates a dictionary key or any English UI/data string. Unknown text is
+ * returned unchanged, so English always works as the fallback.
+ */
+export function translate(lang: Lang, key: TKey | (string & {}), vars?: Vars | string): string {
+  if (typeof vars === "string") {
+    const known = (dict as Record<string, unknown>)[key] !== undefined;
+    return known ? translate(lang, key) : translate(lang, vars);
+  }
+  if (lang === "en") {
+    const row = (dict as Record<string, readonly string[]>)[key];
+    return fill(row ? row[0] : key, vars);
+  }
+  return fill(lookup(lang, key), vars);
+}
+
+let current: Lang = "en";
+
+/** Lets plain helpers (time formatting, labels) follow the selected language. */
+export function setCurrentLang(lang: Lang) {
+  current = lang;
+  if (typeof document !== "undefined") document.documentElement.lang = lang;
+}
+
+export function currentLang() {
+  return current;
+}
+
+export function tr(key: TKey | (string & {}), vars?: Vars) {
+  return translate(current, key, vars);
+}
+
+export function intlLocale(lang: Lang = current) {
+  return lang === "hi" ? "hi-IN-u-nu-latn" : lang === "mr" ? "mr-IN-u-nu-latn" : "en-IN";
 }

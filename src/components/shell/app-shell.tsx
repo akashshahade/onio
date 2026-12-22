@@ -81,18 +81,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-[280px] p-0 sm:max-w-[280px]">
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SheetTitle className="sr-only">{t("Navigation")}</SheetTitle>
           <SidebarBody onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur-md md:px-6">
-          <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
+          <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={t("Open navigation")} onClick={() => setMobileOpen(true)}>
             <Menu />
           </Button>
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[13px]">
-            <span className="hidden truncate text-muted-foreground sm:inline">{WAREHOUSE.name}</span>
+          <nav aria-label={t("Breadcrumb")} className="flex min-w-0 items-center gap-2 text-[13px]">
+            <span className="hidden truncate text-muted-foreground sm:inline">{t(WAREHOUSE.name)}</span>
             <span className="hidden text-subtle sm:inline">/</span>
             <span className="truncate font-medium text-ink">{current ? t(current.key) : ""}</span>
           </nav>
@@ -121,7 +121,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full w-full flex-col">
       <div className="flex h-14 items-center px-5">
-        <Link href="/" onClick={onNavigate} aria-label="Onio home">
+        <Link href="/" onClick={onNavigate} aria-label={t("Onio home")}>
           <Logo tagline />
         </Link>
       </div>
@@ -133,28 +133,28 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
               <Warehouse className="size-4" strokeWidth={1.8} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink">{WAREHOUSE.name}</span>
-              <span className="block truncate text-[11.5px] text-muted-foreground">{WAREHOUSE.location}</span>
+              <span className="block truncate text-[13px] font-medium text-ink">{t(WAREHOUSE.name)}</span>
+              <span className="block truncate text-[11.5px] text-muted-foreground">{t(WAREHOUSE.location)}</span>
             </span>
             <ChevronsUpDown className="size-3.5 shrink-0 text-subtle" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-[224px]">
-            <DropdownMenuLabel>Warehouses</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Warehouses")}</DropdownMenuLabel>
             <DropdownMenuItem>
               <Warehouse />
-              <span className="flex-1 truncate">{WAREHOUSE.name}</span>
+              <span className="flex-1 truncate">{t(WAREHOUSE.name)}</span>
               <Check className="text-primary-strong" />
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled>
               <Plus />
-              Add warehouse
+              {t("Add warehouse")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-2" aria-label="Main">
+      <nav className="flex-1 overflow-y-auto px-3 py-2" aria-label={t("Main")}>
         {NAV.map((g) => (
           <div key={g.group} className="mb-4">
             <p className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-subtle">{t(g.group)}</p>
@@ -195,21 +195,21 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-muted data-[state=open]:bg-muted">
             <span className="flex size-8 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{user.initials}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink">{user.name}</span>
-              <span className="block truncate text-[11.5px] text-muted-foreground">{user.title}</span>
+              <span className="block truncate text-[13px] font-medium text-ink">{t(user.name)}</span>
+              <span className="block truncate text-[11.5px] text-muted-foreground">{t(user.title)}</span>
             </span>
             <ChevronsUpDown className="size-3.5 text-subtle" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="top" className="w-[240px]">
             <DropdownMenuLabel className="normal-case tracking-normal">
-              <span className="block text-[13px] font-medium text-ink">{user.name}</span>
+              <span className="block text-[13px] font-medium text-ink">{t(user.name)}</span>
               <span className="block text-[12px] font-normal text-muted-foreground">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Demo: view as</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Demo: view as")}</DropdownMenuLabel>
             {(Object.keys(USERS) as Role[]).map((r) => (
               <DropdownMenuItem key={r} onSelect={() => actions.setRole(r)}>
-                <span className="flex-1">{r === "admin" ? "Admin (developer)" : "Operator (customer)"}</span>
+                <span className="flex-1">{t(r === "admin" ? "Admin (developer)" : "Operator (customer)")}</span>
                 {role === r && <Check className="text-primary-strong" />}
               </DropdownMenuItem>
             ))}
@@ -217,19 +217,19 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
             <DropdownMenuItem asChild>
               <Link href="/settings#team" onClick={onNavigate}>
                 <UserRound />
-                Profile and team
+                {t("Profile and team")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/support" onClick={onNavigate}>
                 <LifeBuoy />
-                Help and support
+                {t("Help and support")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive">
               <LogOut />
-              Log out
+              {t("Log out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -239,16 +239,17 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function FleetStatus({ s }: { s: KoshaState }) {
+  const t = useT();
   const online = s.devices.filter((d) => healthOf(s, d).status !== "offline").length;
   const all = online === s.devices.length;
   return (
     <Link href="/connectivity" className="block rounded-xl bg-muted/70 px-3 py-2.5 transition-colors hover:bg-muted">
       <span className="flex items-center gap-2 text-[12.5px] font-medium text-ink">
         <span className={cn("size-1.5 rounded-full", all ? "bg-success" : "bg-warning")} />
-        {all ? "All modules online" : `${s.devices.length - online} module offline`}
+        {all ? t("All modules online") : t("{n} module offline", { n: s.devices.length - online })}
       </span>
       <span className="mt-0.5 block text-[11.5px] text-muted-foreground tabular">
-        {online}/{s.devices.length} reporting · MQTT connected
+        {t("{online}/{total} reporting · MQTT connected", { online, total: s.devices.length })}
       </span>
     </Link>
   );
@@ -274,17 +275,18 @@ function LiveIndicator() {
 
 function LanguageMenu() {
   const s = useKosha();
+  const t = useT();
   const lang = s?.lang ?? "en";
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 px-2.5 text-muted-foreground" aria-label="Change language">
+        <Button variant="ghost" size="sm" className="gap-1.5 px-2.5 text-muted-foreground" aria-label={t("Change language")}>
           <Languages />
           <span className="hidden text-[12.5px] md:inline">{LANGS.find((l) => l.id === lang)?.native}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Language</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("Language")}</DropdownMenuLabel>
         {LANGS.map((l) => (
           <DropdownMenuItem key={l.id} onSelect={() => actions.setLang(l.id)}>
             <span className="flex-1">{l.native}</span>
@@ -300,6 +302,7 @@ function LanguageMenu() {
 function Notifications() {
   const s = useKosha();
   const now = useNow();
+  const t = useT();
   const [open, setOpen] = useState(false);
   if (!s) return null;
   const unread = s.alerts.filter((a) => !a.read).length;
@@ -308,21 +311,21 @@ function Notifications() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className="relative" aria-label={`Notifications, ${unread} unread`}>
+        <Button variant="ghost" size="icon-sm" className="relative" aria-label={t("Notifications, {n} unread", { n: unread })}>
           <Bell className="text-muted-foreground" />
           {unread > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-background bg-primary" />}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[360px] p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
-          <p className="text-[13.5px] font-semibold text-ink">Notifications</p>
+          <p className="text-[13.5px] font-semibold text-ink">{t("Notifications")}</p>
           <button
             type="button"
             className="text-[12.5px] font-medium text-primary-strong hover:underline disabled:text-subtle disabled:no-underline"
             onClick={actions.markAllRead}
             disabled={!unread}
           >
-            Mark all as read
+            {t("Mark all as read")}
           </button>
         </div>
         <ul className="max-h-[380px] overflow-y-auto py-1">
@@ -339,10 +342,10 @@ function Notifications() {
                 <SeverityIcon severity={a.severity} className="size-7" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
-                    <span className="truncate text-[13px] font-medium text-ink">{a.title}</span>
-                    {!a.read && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
+                    <span className="truncate text-[13px] font-medium text-ink">{t(a.title)}</span>
+                    {!a.read && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label={t("Unread")} />}
                   </span>
-                  <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted-foreground">{a.detail}</span>
+                  <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted-foreground">{t(a.detail)}</span>
                   <span className="mt-1 block text-[11.5px] text-subtle">{timeAgo(a.ts, Math.max(now, s.now))}</span>
                 </span>
               </button>
@@ -352,7 +355,7 @@ function Notifications() {
         <div className="border-t p-1.5">
           <Button asChild variant="ghost" size="sm" className="w-full">
             <Link href="/alerts" onClick={() => setOpen(false)}>
-              View all alerts
+              {t("View all alerts")}
             </Link>
           </Button>
         </div>

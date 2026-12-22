@@ -43,10 +43,11 @@ export function StatusPill({ status, className, size = "md" }: { status: Status;
 }
 
 export function SeverityIcon({ severity, className }: { severity: Severity; className?: string }) {
+  const t = useT();
   const tone = SEVERITY_TONE[severity];
   const Icon = tone.icon;
   return (
-    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", tone.bg, tone.text, className)} aria-label={tone.label}>
+    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", tone.bg, tone.text, className)} aria-label={t(tone.label)}>
       <Icon className="size-4" strokeWidth={1.9} />
     </span>
   );

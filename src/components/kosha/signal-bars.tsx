@@ -1,10 +1,14 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { signalQuality } from "@/lib/catalog";
+import { useT } from "@/lib/store";
 
 export function SignalBars({ rssi, className }: { rssi: number; className?: string }) {
+  const t = useT();
   const { bars, label } = signalQuality(rssi);
   return (
-    <span className={cn("inline-flex items-end gap-[2px]", className)} role="img" aria-label={`Signal ${label}`}>
+    <span className={cn("inline-flex items-end gap-[2px]", className)} role="img" aria-label={t("Signal {quality}", { quality: t(label) })}>
       {[1, 2, 3, 4].map((b) => (
         <span
           key={b}

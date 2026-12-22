@@ -12,9 +12,10 @@ export function ActuatorRow({ deviceId, a, maxCycles, compact }: { deviceId: str
   const meta = ACTUATORS[a.kind];
   const left = a.until && now ? Math.max(0, Math.ceil((a.until - now) / 60000)) : undefined;
 
-  let detail = a.mode === "manual" ? "Manual override" : a.reason;
-  if (a.kind === "uvc" && a.on && left !== undefined) detail = `Cycle ${a.cycles} of ${maxCycles} · ${left} min left`;
-  else if (a.kind === "uvc" && a.mode === "auto" && !a.on && a.cycles) detail = `${a.reason} · ${a.cycles} of ${maxCycles} cycles today`;
+  let detail = t(a.mode === "manual" ? "Manual override" : a.reason);
+  if (a.kind === "uvc" && a.on && left !== undefined) detail = t("Cycle {n} of {max} · {left} min left", { n: a.cycles ?? 0, max: maxCycles, left });
+  else if (a.kind === "uvc" && a.mode === "auto" && !a.on && a.cycles)
+    detail = t("{reason} · {n} of {max} cycles today", { reason: t(a.reason), n: a.cycles, max: maxCycles });
 
   return (
     <div className={cn("flex flex-wrap items-center gap-3.5", compact ? "py-3" : "px-5 py-4")}>
@@ -28,21 +29,25 @@ export function ActuatorRow({ deviceId, a, maxCycles, compact }: { deviceId: str
       </span>
       <div className="min-w-[120px] flex-1">
         <p className="flex items-center gap-2 text-[13.5px] font-medium text-ink">
-          {meta.label}
+          {t(meta.label)}
           <span className={cn("text-[11.5px] font-medium", a.on ? "text-primary-strong" : "text-subtle")}>{a.on ? t("act.on") : t("act.off")}</span>
         </p>
         <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
           {detail}
-          {a.on && ` · since ${formatTime(a.since)}`}
+          {a.on && ` · ${t("since {time}", { time: formatTime(a.since) })}`}
         </p>
         {!compact && (
           <p className="mt-0.5 text-[11.5px] text-subtle tabular">
-            Relay {a.relay} · {formatDuration(a.runtimeToday)} today
+            {t("Relay {n} · {duration} today", { n: a.relay, duration: formatDuration(a.runtimeToday) })}
           </p>
         )}
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        <div className="flex h-7 rounded-lg bg-muted p-0.5 text-[11.5px] font-medium" role="group" aria-label={`${meta.label} mode`}>
+        <div
+          className="flex h-7 rounded-lg bg-muted p-0.5 text-[11.5px] font-medium"
+          role="group"
+          aria-label={t("{name} mode", { name: t(meta.label) })}
+        >
           {(["auto", "manual"] as const).map((m) => (
             <button
               key={m}
@@ -61,7 +66,7 @@ export function ActuatorRow({ deviceId, a, maxCycles, compact }: { deviceId: str
         <Switch
           checked={a.on}
           onCheckedChange={(v) => actions.setActuator(deviceId, a.id, v)}
-          aria-label={`${meta.label} ${a.on ? "on" : "off"}`}
+          aria-label={t(a.on ? "{name} on" : "{name} off", { name: t(meta.label) })}
         />
       </div>
     </div>

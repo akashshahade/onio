@@ -10,14 +10,17 @@ import { PageContainer, PageHeader, PageSkeleton } from "@/components/shell/page
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { actions, bayLabel, useKosha, useNow } from "@/lib/store";
+import { actions, bayLabel, useKosha, useNow, useT } from "@/lib/store";
 import type { Alert, Severity } from "@/lib/types";
 import { cn, formatDateTime, timeAgo } from "@/lib/utils";
 
 type View = "open" | "acknowledged" | "resolved" | "all";
 
+const VIEW_LABEL: Record<View, string> = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved", all: "All" };
+
 export default function AlertsPage() {
   const s = useKosha();
+  const t = useT();
   const now = useNow();
   const [view, setView] = useState<View>("open");
   const [severity, setSeverity] = useState<"all" | Severity>("all");
@@ -34,18 +37,18 @@ export default function AlertsPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Alerts"
-        description="Everything the system noticed, newest first. Acknowledge an alert to let your team know someone is on it."
+        title={t("nav.alerts")}
+        description={t("Everything the system noticed, newest first. Acknowledge an alert to let your team know someone is on it.")}
         actions={
           <>
             <Button variant="outline" disabled={!unread} onClick={actions.markAllRead}>
               <CheckCheck />
-              Mark all as read
+              {t("Mark all as read")}
             </Button>
             <Button asChild variant="outline">
               <Link href="/settings#notifications">
                 <Settings2 />
-                Notification settings
+                {t("Notification settings")}
               </Link>
             </Button>
           </>
@@ -59,7 +62,7 @@ export default function AlertsPage() {
               <TabsList variant="line" className="overflow-x-auto scrollbar-none">
                 {(["open", "acknowledged", "resolved", "all"] as View[]).map((v) => (
                   <TabsTrigger key={v} value={v} className="capitalize">
-                    {v}
+                    {t(VIEW_LABEL[v])}
                     <span className="ml-1 text-[11.5px] text-subtle tabular">{count(v)}</span>
                   </TabsTrigger>
                 ))}
@@ -67,25 +70,25 @@ export default function AlertsPage() {
             </Tabs>
             <div className="flex gap-2">
               <Select value={severity} onValueChange={(v) => setSeverity(v as typeof severity)}>
-                <SelectTrigger size="sm" aria-label="Severity">
+                <SelectTrigger size="sm" aria-label={t("Severity")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All severities</SelectItem>
-                  <SelectItem value="critical">Critical</SelectItem>
-                  <SelectItem value="warning">Warning</SelectItem>
-                  <SelectItem value="info">Info</SelectItem>
+                  <SelectItem value="all">{t("All severities")}</SelectItem>
+                  <SelectItem value="critical">{t("Critical")}</SelectItem>
+                  <SelectItem value="warning">{t("Warning")}</SelectItem>
+                  <SelectItem value="info">{t("Info")}</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={device} onValueChange={setDevice}>
-                <SelectTrigger size="sm" aria-label="Container">
+                <SelectTrigger size="sm" aria-label={t("Container")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All containers</SelectItem>
+                  <SelectItem value="all">{t("All containers")}</SelectItem>
                   {s.devices.map((d) => (
                     <SelectItem key={d.id} value={d.id}>
-                      {d.container.name}
+                      {t(d.container.name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -105,9 +108,9 @@ export default function AlertsPage() {
                 <span className="flex size-10 items-center justify-center rounded-full bg-success-soft text-success">
                   <CheckCheck className="size-5" />
                 </span>
-                <p className="mt-3 text-[14px] font-medium text-ink">{view === "open" ? "No open alerts" : "Nothing here"}</p>
+                <p className="mt-3 text-[14px] font-medium text-ink">{view === "open" ? t("No open alerts") : t("Nothing here")}</p>
                 <p className="mt-1 max-w-xs text-[13px] text-muted-foreground">
-                  {view === "open" ? "You'll be notified the moment a container needs attention." : "Try a different filter."}
+                  {view === "open" ? t("You'll be notified the moment a container needs attention.") : t("Try a different filter.")}
                 </p>
               </div>
             )}
@@ -117,8 +120,8 @@ export default function AlertsPage() {
         <aside className="space-y-4">
           <section className="rounded-2xl border bg-card shadow-xs">
             <div className="border-b px-5 py-3.5">
-              <h2 className="text-[14px] font-semibold text-ink">Delivery</h2>
-              <p className="text-[12.5px] text-muted-foreground">Where alerts reach your team.</p>
+              <h2 className="text-[14px] font-semibold text-ink">{t("Delivery")}</h2>
+              <p className="text-[12.5px] text-muted-foreground">{t("Where alerts reach your team.")}</p>
             </div>
             <ul className="divide-y text-[13px]">
               {[
@@ -129,8 +132,8 @@ export default function AlertsPage() {
               ].map((c) => (
                 <li key={c.name} className="flex items-center gap-3 px-5 py-3">
                   <c.icon className="size-4 text-muted-foreground" strokeWidth={1.8} />
-                  <span className="flex-1 font-medium text-ink">{c.name}</span>
-                  <span className="text-[12px] text-muted-foreground">{c.rule}</span>
+                  <span className="flex-1 font-medium text-ink">{t(c.name)}</span>
+                  <span className="text-[12px] text-muted-foreground">{t(c.rule)}</span>
                 </li>
               ))}
             </ul>
@@ -138,10 +141,10 @@ export default function AlertsPage() {
           <section className="rounded-2xl border bg-card p-5 shadow-xs">
             <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
               <PhoneCall className="size-4 text-muted-foreground" strokeWidth={1.8} />
-              Escalation
+              {t("Escalation")}
             </p>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
-              If a critical alert is not acknowledged within 15 minutes, Onio calls the shift supervisor.
+              {t("If a critical alert is not acknowledged within 15 minutes, Onio calls the shift supervisor.")}
             </p>
           </section>
         </aside>
@@ -151,19 +154,20 @@ export default function AlertsPage() {
 }
 
 function AlertRow({ a, now, name, bay }: { a: Alert; now: number; name: string; bay: string }) {
+  const t = useT();
   return (
     <li className={cn("flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start", !a.read && "bg-primary-soft/25")}>
       <SeverityIcon severity={a.severity} />
       <div className="min-w-0 flex-1">
         <button type="button" onClick={() => actions.select(a.deviceId)} className="text-left">
           <span className="flex items-center gap-2">
-            <span className="text-[13.5px] font-medium text-ink hover:underline">{a.title}</span>
-            {!a.read && <span className="size-1.5 rounded-full bg-primary" aria-label="Unread" />}
+            <span className="text-[13.5px] font-medium text-ink hover:underline">{t(a.title)}</span>
+            {!a.read && <span className="size-1.5 rounded-full bg-primary" aria-label={t("Unread")} />}
           </span>
         </button>
-        <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{a.detail}</p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{t(a.detail)}</p>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-subtle tabular">
-          <span className={SEVERITY_TONE[a.severity].text}>{SEVERITY_TONE[a.severity].label}</span>·<span>{name}</span>·<span>{bay}</span>·
+          <span className={SEVERITY_TONE[a.severity].text}>{t(SEVERITY_TONE[a.severity].label)}</span>·<span>{t(name)}</span>·<span>{t(bay)}</span>·
           <span title={formatDateTime(a.ts)}>{timeAgo(a.ts, now)}</span>
         </p>
       </div>
@@ -174,10 +178,10 @@ function AlertRow({ a, now, name, bay }: { a: Alert; now: number; name: string; 
             variant="outline"
             onClick={() => {
               actions.ackAlert(a.id);
-              toast.success("Acknowledged", { description: "Your team can see you're handling it." });
+              toast.success(t("Acknowledged"), { description: t("Your team can see you're handling it.") });
             }}
           >
-            Acknowledge
+            {t("Acknowledge")}
           </Button>
         )}
         {a.state !== "resolved" ? (
@@ -186,13 +190,13 @@ function AlertRow({ a, now, name, bay }: { a: Alert; now: number; name: string; 
             variant="ghost"
             onClick={() => {
               actions.resolveAlert(a.id);
-              toast.success("Marked as resolved");
+              toast.success(t("Marked as resolved"));
             }}
           >
-            Resolve
+            {t("Resolve")}
           </Button>
         ) : (
-          <span className="text-[12px] text-subtle">Resolved</span>
+          <span className="text-[12px] text-subtle">{t("Resolved")}</span>
         )}
       </div>
     </li>
