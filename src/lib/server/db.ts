@@ -29,7 +29,8 @@ export async function listLatest() {
 }
 
 export async function getHistory(id: string, sinceMs: number) {
-  return (mem.devices.get(id)?.history ?? []).filter((r) => r.receivedAt >= sinceMs);
+  const history: Stored["history"] = mem.devices.get(id)?.history ?? [];
+  return history.filter((r) => r.receivedAt >= sinceMs);
 }
 
 export async function queueCommand(id: string, cmd: DeviceCommand) {
