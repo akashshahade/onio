@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { BellRing, CircleCheck, Droplets, Map as MapIcon, Move, Package, Plus, Thermometer, type LucideIcon } from "lucide-react";
+import { CircleCheck, Map as MapIcon, Move, Plus } from "lucide-react";
 
 import { AddDeviceDialog } from "@/components/kosha/add-device-dialog";
 import { DeviceTile } from "@/components/kosha/device-tile";
@@ -173,40 +173,21 @@ function SortableTile({ s, device, editing }: { s: KoshaState; device: Device; e
   );
 }
 
-const HERO: Record<Status, { card: string; orb: string; orb2: string; ring: string; chip: string; label: string }> = {
-  healthy: {
-    card: "border-success/20 bg-gradient-to-br from-[#d9f6e7] via-[#eefbf4] to-white",
-    orb: "bg-primary/35",
-    orb2: "bg-[#7ee0b4]/30",
-    ring: "ring-success/15",
-    chip: "bg-success text-white",
-    label: "All containers healthy",
-  },
-  watch: {
-    card: "border-warning/25 bg-gradient-to-br from-[#ffe9c2] via-[#fff6e5] to-white",
-    orb: "bg-[#ffb940]/35",
-    orb2: "bg-[#ffd98a]/30",
-    ring: "ring-warning/15",
-    chip: "bg-warning text-white",
-    label: "Needs a quick look",
-  },
-  critical: {
-    card: "border-destructive/25 bg-gradient-to-br from-[#fdd5d0] via-[#fdeeec] to-white",
-    orb: "bg-[#f97066]/35",
-    orb2: "bg-[#fda29b]/30",
-    ring: "ring-destructive/15",
-    chip: "bg-destructive text-white",
-    label: "Action needed",
-  },
-  offline: {
-    card: "border-border bg-gradient-to-br from-[#ececec] via-[#f6f6f6] to-white",
-    orb: "bg-[#bdbdbd]/30",
-    orb2: "bg-[#d6d6d6]/30",
-    ring: "ring-border",
-    chip: "bg-offline text-white",
-    label: "Containers offline",
-  },
-};
+function RangeMeter({ value, min, max, lo, hi }: { value: number | undefined; min: number; max: number; lo: number; hi: number }) {
+  const pct = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100));
+  const ok = value !== undefined && value >= lo && value <= hi;
+  return (
+    <div className="relative mt-4 h-1 rounded-full bg-muted" aria-hidden>
+      <div className="absolute inset-y-0 rounded-full bg-success/25" style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }} />
+      {value !== undefined && (
+        <span
+          className={cn("absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card", ok ? "bg-success" : "bg-warning")}
+          style={{ left: `${pct(value)}%` }}
+        />
+      )}
+    </div>
+  );
+}
 
 function Summary({ s, devices, attention, health }: { s: KoshaState; devices: Device[]; attention: Device[]; health: Map<string, Health> }) {
   const t = useT();
@@ -233,108 +214,74 @@ function Summary({ s, devices, attention, health }: { s: KoshaState; devices: De
       : statuses.length > 0 && statuses.every((x) => x === "offline")
         ? "offline"
         : "healthy";
-  const hero = HERO[overall];
-  const tone = STATUS_TONE[overall];
-  const healthyCount = statuses.filter((x) => x === "healthy").length;
+  const healthy = statuses.filter((x) => x === "healthy").length;
   const headline =
     overall === "healthy"
-      ? hero.label
+      ? "All containers healthy"
       : overall === "offline"
-        ? hero.label
+        ? "All containers offline"
         : `${attention.length} ${attention.length === 1 ? "container needs" : "containers need"} attention`;
 
-  const inRange = (v: number | undefined, lo: number, hi: number) => v !== undefined && v >= lo && v <= hi;
-  const kpis: { label: string; value: string; unit: string; sub: string; icon: LucideIcon; ok: boolean | null; badge: string }[] = [
-    { label: t("kpi.stock"), value: stock.toFixed(2), unit: "t", sub: `${devices.length} containers`, icon: Package, ok: null, badge: "" },
-    {
-      label: t("kpi.temp"),
-      value: temp?.toFixed(1) ?? "—",
-      unit: "°C",
-      sub: "Ideal 25–30 °C",
-      icon: Thermometer,
-      ok: temp === undefined ? null : inRange(temp, 25, 30),
-      badge: temp === undefined ? "" : inRange(temp, 25, 30) ? "In range" : "Out of range",
-    },
-    {
-      label: t("kpi.rh"),
-      value: rh?.toFixed(0) ?? "—",
-      unit: "%",
-      sub: "Ideal 65–70%",
-      icon: Droplets,
-      ok: rh === undefined ? null : inRange(rh, 65, 70),
-      badge: rh === undefined ? "" : inRange(rh, 65, 70) ? "In range" : "Out of range",
-    },
-    {
-      label: t("kpi.alerts"),
-      value: String(open.length),
-      unit: "",
-      sub: open.length ? `${critical} critical` : "All clear",
-      icon: BellRing,
-      ok: open.length === 0,
-      badge: open.length === 0 ? "All clear" : critical ? "Critical" : "Watch",
-    },
-  ];
-
   return (
-    <section className={cn("relative overflow-hidden rounded-3xl border p-4 shadow-xs ring-4 sm:p-6", hero.card, hero.ring)} aria-label="Warehouse summary">
-      <div aria-hidden className={cn("pointer-events-none absolute -right-16 -top-20 size-64 rounded-full blur-3xl", hero.orb)} />
-      <div aria-hidden className={cn("pointer-events-none absolute -bottom-24 left-1/4 size-56 rounded-full blur-3xl", hero.orb2)} />
-
-      <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-sm", hero.chip)}>
-          <tone.icon className="size-5" strokeWidth={2} />
+    <section className="overflow-hidden rounded-2xl border bg-card shadow-xs" aria-label="Warehouse summary">
+      <div className="flex items-center gap-2 border-b px-5 py-3 text-[13px]">
+        <span className={cn("relative flex size-2 rounded-full", STATUS_TONE[overall].dot)}>
+          {overall !== "healthy" && overall !== "offline" && (
+            <span className={cn("absolute inset-0 rounded-full animate-[live-ping_2s_ease-out_infinite]", STATUS_TONE[overall].dot)} />
+          )}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[17px] font-semibold leading-tight tracking-[-0.025em] text-ink">{headline}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-            <span className={cn("relative flex size-1.5 rounded-full", tone.dot)}>
-              <span className={cn("absolute inset-0 rounded-full animate-[live-ping_2s_ease-out_infinite]", tone.dot)} />
-            </span>
-            Live · {healthyCount} of {devices.length} healthy
-          </p>
-        </div>
-        <div className="flex items-center gap-1.5" aria-hidden>
-          {devices.map((d) => (
-            <span key={d.id} title={d.container.name} className={cn("h-2 w-8 rounded-full", STATUS_TONE[health.get(d.id)!.status].dot)} />
-          ))}
-        </div>
+        <span className="font-medium text-ink">{headline}</span>
+        <span className="ml-auto text-muted-foreground tabular">
+          {healthy} of {devices.length} healthy
+        </span>
       </div>
 
-      <dl className="relative mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Summary">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-2xl border border-white/70 bg-white/70 p-4 shadow-xs backdrop-blur-sm">
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-[12.5px] text-muted-foreground">{k.label}</dt>
-              <span
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-lg",
-                  k.ok === false ? "bg-warning-soft text-warning" : "bg-primary-soft text-primary-strong",
-                )}
-              >
-                <k.icon className="size-3.5" strokeWidth={2} />
-              </span>
-            </div>
-            <dd className="mt-2 flex items-baseline gap-1">
-              <span className="text-[28px] font-semibold leading-none tracking-[-0.035em] text-ink tabular">{k.value}</span>
-              {k.unit && <span className="text-[13px] font-medium text-muted-foreground">{k.unit}</span>}
-            </dd>
-            <dd className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-subtle">
-              {k.badge && (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-px text-[11px] font-medium",
-                    k.ok ? "bg-success-soft text-success" : critical && k.label === t("kpi.alerts") ? "bg-destructive-soft text-destructive" : "bg-warning-soft text-warning",
-                  )}
-                >
-                  {k.badge}
-                </span>
-              )}
-              <span>{k.sub}</span>
-            </dd>
-          </div>
-        ))}
+      <dl className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
+        <Kpi label={t("kpi.stock")} value={stock.toFixed(2)} unit="t" sub={`${devices.length} ${devices.length === 1 ? "container" : "containers"}`} />
+        <Kpi label={t("kpi.temp")} value={temp?.toFixed(1) ?? "—"} unit="°C" sub="Ideal 25–30 °C">
+          <RangeMeter value={temp} min={15} max={40} lo={25} hi={30} />
+        </Kpi>
+        <Kpi label={t("kpi.rh")} value={rh?.toFixed(0) ?? "—"} unit="%" sub="Ideal 65–70%">
+          <RangeMeter value={rh} min={40} max={90} lo={65} hi={70} />
+        </Kpi>
+        <Kpi
+          label={t("kpi.alerts")}
+          value={String(open.length)}
+          sub={open.length ? `${critical} critical` : "All clear"}
+          subClassName={critical ? "text-destructive" : open.length === 0 ? "text-success" : undefined}
+        />
       </dl>
     </section>
+  );
+}
+
+function Kpi({
+  label,
+  value,
+  unit,
+  sub,
+  subClassName,
+  children,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  sub: string;
+  subClassName?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col bg-card p-5">
+      <dt className="text-[12.5px] text-muted-foreground">{label}</dt>
+      <dd className="mt-2 flex items-baseline gap-1">
+        <span className="text-[28px] font-semibold leading-none tracking-[-0.035em] text-ink tabular">{value}</span>
+        {unit && <span className="text-[13px] font-medium text-muted-foreground">{unit}</span>}
+      </dd>
+      <dd className="mt-auto">
+        {children}
+        <p className={cn("mt-2 text-[12px] text-subtle", subClassName)}>{sub}</p>
+      </dd>
+    </div>
   );
 }
 
