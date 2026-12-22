@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowRight, CircleCheck, Map as MapIcon, MapPin, Move, Plus, X } from "lucide-react";
+import { BellRing, CircleCheck, Droplets, Map as MapIcon, Move, Package, Plus, Thermometer, type LucideIcon } from "lucide-react";
 
 import { AddDeviceDialog } from "@/components/kosha/add-device-dialog";
 import { DeviceTile } from "@/components/kosha/device-tile";
@@ -24,7 +24,7 @@ import { ACTUATORS } from "@/lib/catalog";
 import { latestReadings, pick } from "@/lib/health";
 import { WAREHOUSE } from "@/lib/seed";
 import { USERS, actions, healthOf, useKosha, useNow, useT, type KoshaState } from "@/lib/store";
-import type { Device, Health } from "@/lib/types";
+import type { Device, Health, Status } from "@/lib/types";
 import { cn, formatTime, timeAgo } from "@/lib/utils";
 
 function greeting(now: number) {
@@ -78,8 +78,6 @@ export default function OverviewPage() {
           </>
         }
       />
-
-      <CurrentLocation />
 
       <Summary s={s} devices={devices} attention={attention} health={health} />
 
@@ -166,62 +164,6 @@ export default function OverviewPage() {
   );
 }
 
-function CurrentLocation() {
-  const watch = useRef<number | null>(null);
-  const [status, setStatus] = useState<"default" | "locating" | "live">("default");
-  const [coordinates, setCoordinates] = useState<string | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => () => {
-    if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
-  }, []);
-
-  function toggleLocation() {
-    if (watch.current !== null) {
-      navigator.geolocation.clearWatch(watch.current);
-      watch.current = null;
-      setCoordinates(null);
-      setStatus("default");
-      setError("");
-      return;
-    }
-    if (!navigator.geolocation) {
-      setError("Live location is unavailable. Use HTTPS and allow location access.");
-      return;
-    }
-    setError("");
-    setStatus("locating");
-    watch.current = navigator.geolocation.watchPosition(
-      ({ coords }) => {
-        setCoordinates(`${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`);
-        setStatus("live");
-      },
-      () => {
-        if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
-        watch.current = null;
-        setCoordinates(null);
-        setStatus("default");
-        setError("Could not get live location. Check your browser location permission.");
-      },
-      { enableHighAccuracy: true, maximumAge: 10000 },
-    );
-  }
-
-  return (
-    <section className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3" aria-label="Current location">
-      <MapPin className="size-4 shrink-0 text-primary-strong" />
-      <div className="min-w-0 flex-1 text-[13px]" aria-live="polite">
-        <p className="font-medium text-ink">{status === "live" ? "Live phone location" : "Default location"}</p>
-        <p className="break-words text-muted-foreground">{coordinates ?? WAREHOUSE.location}</p>
-        {error && <p className="mt-1 text-destructive">{error}</p>}
-      </div>
-      <Button variant="outline" size="sm" onClick={toggleLocation}>
-        {status === "default" ? "Use live location" : status === "locating" ? "Cancel" : "Stop"}
-      </Button>
-    </section>
-  );
-}
-
 function SortableTile({ s, device, editing }: { s: KoshaState; device: Device; editing: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: device.id, disabled: !editing });
   return (
@@ -230,6 +172,41 @@ function SortableTile({ s, device, editing }: { s: KoshaState; device: Device; e
     </div>
   );
 }
+
+const HERO: Record<Status, { card: string; orb: string; orb2: string; ring: string; chip: string; label: string }> = {
+  healthy: {
+    card: "border-success/20 bg-gradient-to-br from-[#d9f6e7] via-[#eefbf4] to-white",
+    orb: "bg-primary/35",
+    orb2: "bg-[#7ee0b4]/30",
+    ring: "ring-success/15",
+    chip: "bg-success text-white",
+    label: "All containers healthy",
+  },
+  watch: {
+    card: "border-warning/25 bg-gradient-to-br from-[#ffe9c2] via-[#fff6e5] to-white",
+    orb: "bg-[#ffb940]/35",
+    orb2: "bg-[#ffd98a]/30",
+    ring: "ring-warning/15",
+    chip: "bg-warning text-white",
+    label: "Needs a quick look",
+  },
+  critical: {
+    card: "border-destructive/25 bg-gradient-to-br from-[#fdd5d0] via-[#fdeeec] to-white",
+    orb: "bg-[#f97066]/35",
+    orb2: "bg-[#fda29b]/30",
+    ring: "ring-destructive/15",
+    chip: "bg-destructive text-white",
+    label: "Action needed",
+  },
+  offline: {
+    card: "border-border bg-gradient-to-br from-[#ececec] via-[#f6f6f6] to-white",
+    orb: "bg-[#bdbdbd]/30",
+    orb2: "bg-[#d6d6d6]/30",
+    ring: "ring-border",
+    chip: "bg-offline text-white",
+    label: "Containers offline",
+  },
+};
 
 function Summary({ s, devices, attention, health }: { s: KoshaState; devices: Device[]; attention: Device[]; health: Map<string, Health> }) {
   const t = useT();
@@ -246,62 +223,118 @@ function Summary({ s, devices, attention, health }: { s: KoshaState; devices: De
   const rh = avg("humidity");
   const stock = devices.reduce((a, d) => a + d.container.loadKg, 0) / 1000;
   const open = s.alerts.filter((a) => a.state === "open");
-  const banners = attention
-    .map((d) => ({ d, h: health.get(d.id)! }))
-    .map((x) => ({ ...x, key: `ov:${x.d.id}:${x.h.status}:${x.h.reasons[0]?.code}` }))
-    .filter((x) => !s.dismissed.includes(x.key));
+  const critical = open.filter((a) => a.severity === "critical").length;
 
-  const kpis = [
-    { label: t("kpi.stock"), value: stock.toFixed(2), unit: "t", sub: `${devices.length} containers` },
-    { label: t("kpi.temp"), value: temp?.toFixed(1) ?? "—", unit: "°C", sub: "Ideal 25–30 °C" },
-    { label: t("kpi.rh"), value: rh?.toFixed(0) ?? "—", unit: "%", sub: "Ideal 65–70%" },
-    { label: t("kpi.alerts"), value: String(open.length), unit: "", sub: open.length ? `${open.filter((a) => a.severity === "critical").length} critical` : "All clear" },
+  const statuses = devices.map((d) => health.get(d.id)!.status);
+  const overall: Status = statuses.includes("critical")
+    ? "critical"
+    : statuses.includes("watch")
+      ? "watch"
+      : statuses.length > 0 && statuses.every((x) => x === "offline")
+        ? "offline"
+        : "healthy";
+  const hero = HERO[overall];
+  const tone = STATUS_TONE[overall];
+  const healthyCount = statuses.filter((x) => x === "healthy").length;
+  const headline =
+    overall === "healthy"
+      ? hero.label
+      : overall === "offline"
+        ? hero.label
+        : `${attention.length} ${attention.length === 1 ? "container needs" : "containers need"} attention`;
+
+  const inRange = (v: number | undefined, lo: number, hi: number) => v !== undefined && v >= lo && v <= hi;
+  const kpis: { label: string; value: string; unit: string; sub: string; icon: LucideIcon; ok: boolean | null; badge: string }[] = [
+    { label: t("kpi.stock"), value: stock.toFixed(2), unit: "t", sub: `${devices.length} containers`, icon: Package, ok: null, badge: "" },
+    {
+      label: t("kpi.temp"),
+      value: temp?.toFixed(1) ?? "—",
+      unit: "°C",
+      sub: "Ideal 25–30 °C",
+      icon: Thermometer,
+      ok: temp === undefined ? null : inRange(temp, 25, 30),
+      badge: temp === undefined ? "" : inRange(temp, 25, 30) ? "In range" : "Out of range",
+    },
+    {
+      label: t("kpi.rh"),
+      value: rh?.toFixed(0) ?? "—",
+      unit: "%",
+      sub: "Ideal 65–70%",
+      icon: Droplets,
+      ok: rh === undefined ? null : inRange(rh, 65, 70),
+      badge: rh === undefined ? "" : inRange(rh, 65, 70) ? "In range" : "Out of range",
+    },
+    {
+      label: t("kpi.alerts"),
+      value: String(open.length),
+      unit: "",
+      sub: open.length ? `${critical} critical` : "All clear",
+      icon: BellRing,
+      ok: open.length === 0,
+      badge: open.length === 0 ? "All clear" : critical ? "Critical" : "Watch",
+    },
   ];
 
   return (
-    <>
-      {banners.length > 0 && (
-        <div className="mb-4 space-y-2">
-          {banners.map(({ d, h, key }) => {
-            const tone = STATUS_TONE[h.status];
-            const short = (h.reasons[0]?.text ?? "").split(" · ").slice(0, 2).join(" · ");
-            const running = d.actuators.filter((a) => a.on).map((a) => ACTUATORS[a.kind].short);
-            return (
-              <div key={key} role="status" className={cn("flex items-center gap-3 rounded-xl border py-2 pl-4 pr-2", tone.border, tone.bg)}>
-                <tone.icon className={cn("size-4 shrink-0", tone.text)} strokeWidth={2} />
-                <p className="min-w-0 flex-1 truncate text-[13px]">
-                  <span className="font-medium text-ink">{d.container.name}</span>
-                  <span className="text-muted-foreground">
-                    {" "}
-                    · {short}
-                    {running.length > 0 && ` · ${running.join(", ")} on`}
-                  </span>
-                </p>
-                <Button variant="ghost" size="xs" className="shrink-0" onClick={() => actions.select(d.id)}>
-                  Review
-                  <ArrowRight />
-                </Button>
-                <Button variant="ghost" size="icon-xs" className="shrink-0 text-muted-foreground" aria-label={`Dismiss ${d.container.name} notice`} onClick={() => actions.dismiss(key)}>
-                  <X />
-                </Button>
-              </div>
-            );
-          })}
+    <section className={cn("relative overflow-hidden rounded-3xl border p-4 shadow-xs ring-4 sm:p-6", hero.card, hero.ring)} aria-label="Warehouse summary">
+      <div aria-hidden className={cn("pointer-events-none absolute -right-16 -top-20 size-64 rounded-full blur-3xl", hero.orb)} />
+      <div aria-hidden className={cn("pointer-events-none absolute -bottom-24 left-1/4 size-56 rounded-full blur-3xl", hero.orb2)} />
+
+      <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl shadow-sm", hero.chip)}>
+          <tone.icon className="size-5" strokeWidth={2} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[17px] font-semibold leading-tight tracking-[-0.025em] text-ink">{headline}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+            <span className={cn("relative flex size-1.5 rounded-full", tone.dot)}>
+              <span className={cn("absolute inset-0 rounded-full animate-[live-ping_2s_ease-out_infinite]", tone.dot)} />
+            </span>
+            Live · {healthyCount} of {devices.length} healthy
+          </p>
         </div>
-      )}
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-xs lg:grid-cols-4" aria-label="Summary">
+        <div className="flex items-center gap-1.5" aria-hidden>
+          {devices.map((d) => (
+            <span key={d.id} title={d.container.name} className={cn("h-2 w-8 rounded-full", STATUS_TONE[health.get(d.id)!.status].dot)} />
+          ))}
+        </div>
+      </div>
+
+      <dl className="relative mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Summary">
         {kpis.map((k) => (
-          <div key={k.label} className="bg-card p-5">
-            <dt className="text-[12.5px] text-muted-foreground">{k.label}</dt>
+          <div key={k.label} className="rounded-2xl border border-white/70 bg-white/70 p-4 shadow-xs backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-[12.5px] text-muted-foreground">{k.label}</dt>
+              <span
+                className={cn(
+                  "flex size-7 items-center justify-center rounded-lg",
+                  k.ok === false ? "bg-warning-soft text-warning" : "bg-primary-soft text-primary-strong",
+                )}
+              >
+                <k.icon className="size-3.5" strokeWidth={2} />
+              </span>
+            </div>
             <dd className="mt-2 flex items-baseline gap-1">
-              <span className="text-[26px] font-semibold leading-none tracking-[-0.035em] text-ink tabular">{k.value}</span>
+              <span className="text-[28px] font-semibold leading-none tracking-[-0.035em] text-ink tabular">{k.value}</span>
               {k.unit && <span className="text-[13px] font-medium text-muted-foreground">{k.unit}</span>}
             </dd>
-            <dd className="mt-1.5 text-[12px] text-subtle">{k.sub}</dd>
+            <dd className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-subtle">
+              {k.badge && (
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-px text-[11px] font-medium",
+                    k.ok ? "bg-success-soft text-success" : critical && k.label === t("kpi.alerts") ? "bg-destructive-soft text-destructive" : "bg-warning-soft text-warning",
+                  )}
+                >
+                  {k.badge}
+                </span>
+              )}
+              <span>{k.sub}</span>
+            </dd>
           </div>
         ))}
       </dl>
-    </>
+    </section>
   );
 }
 
