@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RotateCcw, UserPlus } from "lucide-react";
+import { RotateCcw, UserMinus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { FieldRow, PageContainer, PageHeader, PageSkeleton, Section } from "@/components/shell/page";
@@ -24,7 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { LANGS } from "@/lib/i18n";
 import { DEFAULT_THRESHOLDS, WAREHOUSE } from "@/lib/seed";
 import { actions, useKosha, useT, type KoshaState } from "@/lib/store";
-import type { Lang, Thresholds } from "@/lib/types";
+import type { Lang, TeamMember, Thresholds } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -66,6 +66,7 @@ function Settings({ s }: { s: KoshaState }) {
   const [th, setTh] = useState<Thresholds>(s.thresholds);
   const [general, setGeneral] = useState({ name: WAREHOUSE.name, location: WAREHOUSE.location, storage: "ambient" });
   const [notify, setNotify] = useState({ app: true, whatsapp: true, sms: true, email: true, quiet: false });
+  const [removing, setRemoving] = useState<TeamMember | null>(null);
   const set = (k: keyof Thresholds) => (v: number) => setTh((p) => ({ ...p, [k]: v }));
   const shown = (value: string, seed: string) => (value === seed ? t(seed) : value);
 
@@ -231,21 +232,53 @@ function Settings({ s }: { s: KoshaState }) {
               </Button>
             }
           >
-            {[
-              { i: "AS", n: "Akash Shahade", e: "akash@onio.in", r: "Owner" },
-              { i: "SJ", n: "Sunita Jadhav", e: "sunita@onio.in", r: "Supervisor" },
-              { i: "AS", n: "Amol Shinde", e: "+91 97654 •••21", r: "Field staff" },
-            ].map((m) => (
-              <div key={m.n} className="flex items-center gap-3 px-5 py-3 md:px-6">
-                <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[12px] font-semibold text-ink">{m.i}</span>
+            {s.team.map((m) => (
+              <div key={m.id} className="flex items-center gap-3 px-5 py-3 md:px-6">
+                <span className="flex size-8 items-center justify-center rounded-full bg-muted text-[12px] font-semibold text-ink">{m.initials}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-medium text-ink">{t(m.n)}</p>
-                  <p className="truncate text-[12px] text-muted-foreground">{m.e}</p>
+                  <p className="text-[13px] font-medium text-ink">{t(m.name)}</p>
+                  <p className="truncate text-[12px] text-muted-foreground">{m.contact}</p>
                 </div>
-                <span className="text-[12.5px] text-muted-foreground">{t(m.r)}</span>
+                <span className="hidden w-[5.5rem] shrink-0 text-right text-[12.5px] text-muted-foreground sm:block">{t(m.role)}</span>
+                <span className="text-[12.5px] text-muted-foreground sm:hidden">{t(m.role)}</span>
+                {m.role !== "Owner" ? (
+                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => setRemoving(m)} aria-label={t("Remove {name}", { name: t(m.name) })}>
+                    <UserMinus />
+                    <span className="hidden sm:inline">{t("Remove")}</span>
+                  </Button>
+                ) : (
+                  <span className="hidden h-8 w-[5.75rem] sm:block" aria-hidden />
+                )}
               </div>
             ))}
+            {s.team.length <= 1 && (
+              <p className="px-5 py-4 text-[13px] text-muted-foreground md:px-6">{t("No other team members. Invite someone to share this warehouse.")}</p>
+            )}
           </Section>
+
+          <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("Remove {name}?", { name: removing ? t(removing.name) : "" })}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t("{name} will lose access to this warehouse. You can invite them again later.", { name: removing ? t(removing.name) : "" })}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={() => {
+                    if (!removing) return;
+                    actions.removeTeamMember(removing.id);
+                    toast.success(t("{name} removed", { name: t(removing.name) }));
+                  }}
+                >
+                  {t("Remove member")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           {s.role === "admin" && (
           <Section id="demo" title={t("Demo data")} description={t("This dashboard runs on simulated modules until your backend is connected.")}>

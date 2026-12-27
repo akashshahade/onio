@@ -5,9 +5,9 @@ import { useSyncExternalStore } from "react";
 import { runAutomation } from "./automation";
 import { setCurrentLang, translate, type TKey, type Vars } from "./i18n";
 import { baseline, evaluate, latestReadings } from "./health";
-import { DEFAULT_AUTOMATION, DEFAULT_HALLS, DEFAULT_THRESHOLDS, seedAlerts, seedDevices } from "./seed";
+import { DEFAULT_AUTOMATION, DEFAULT_HALLS, DEFAULT_TEAM, DEFAULT_THRESHOLDS, seedAlerts, seedDevices } from "./seed";
 import { generateHistory, HISTORY_MS, LIVE_MS, sample } from "./sim";
-import type { Alert, AutomationRules, Device, Hall, Health, Lang, Point, Thresholds } from "./types";
+import type { Alert, AutomationRules, Device, Hall, Health, Lang, Point, TeamMember, Thresholds } from "./types";
 
 export interface KoshaState {
   now: number;
@@ -24,6 +24,7 @@ export interface KoshaState {
   dismissed: string[];
   selectedId: string | null;
   sheetOpen: boolean;
+  team: TeamMember[];
 }
 
 export type Role = "admin" | "operator";
@@ -44,6 +45,7 @@ interface Persisted {
   added: Device[];
   removed: string[];
   containers: Record<string, Device["container"]>;
+  team: TeamMember[];
 }
 
 const KEY = "kosha:v1";
@@ -73,6 +75,7 @@ function persist(s: KoshaState) {
     added: s.devices.filter((d) => !seeded.has(d.id)),
     removed,
     containers: Object.fromEntries(s.devices.map((d) => [d.id, d.container])),
+    team: s.team,
   };
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
@@ -114,6 +117,7 @@ function init(): KoshaState {
     dismissed: [],
     selectedId: null,
     sheetOpen: false,
+    team: saved.team?.length ? saved.team : DEFAULT_TEAM,
   };
 }
 
@@ -304,6 +308,14 @@ export const actions = {
 
   setThresholds: (thresholds: Thresholds) => set((s) => ({ ...s, thresholds })),
   setAutomation: (automation: AutomationRules) => set((s) => ({ ...s, automation })),
+
+  removeTeamMember(id: string) {
+    set((s) => {
+      const member = s.team.find((m) => m.id === id);
+      if (!member || member.role === "Owner") return s;
+      return { ...s, team: s.team.filter((m) => m.id !== id) };
+    });
+  },
 
   resetDemo() {
     try {

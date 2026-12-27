@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowDownRight, ArrowUpRight, CircleCheck, Lightbulb, Minus } from "lucide-react";
 
 import { ActuatorRow } from "@/components/kosha/actuator-row";
+import { ExportDataPanel } from "@/components/kosha/export-data-panel";
 import { ReadingChart, type Range } from "@/components/kosha/reading-chart";
 import { SignalBars } from "@/components/kosha/signal-bars";
 import { SEVERITY_TONE, STATUS_TONE, StatusPill } from "@/components/kosha/status";
@@ -175,6 +176,8 @@ function DeviceDetail({ s, device }: { s: KoshaState; device: Device }) {
             })}
           </div>
         </section>
+
+        <ExportDataPanel device={device} series={series} now={s.now} />
 
         <section className="rounded-2xl border bg-background">
           <div className="border-b px-5 py-3">

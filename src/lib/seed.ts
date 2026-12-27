@@ -1,4 +1,4 @@
-import type { Actuator, Alert, AutomationRules, Device, Hall, Thresholds } from "./types";
+import type { Actuator, Alert, AutomationRules, Device, Hall, TeamMember, Thresholds } from "./types";
 
 const MIN = 60 * 1000;
 const H = 60 * MIN;
@@ -30,6 +30,12 @@ export const DEFAULT_AUTOMATION: AutomationRules = {
 };
 
 export const DEFAULT_HALLS: Hall[] = [{ id: "h1", name: "Main hall", rows: 2, cols: 4 }];
+
+export const DEFAULT_TEAM: TeamMember[] = [
+  { id: "tm-owner", initials: "AS", name: "Akash Shahade", contact: "akash@onio.in", role: "Owner" },
+  { id: "tm-supervisor", initials: "SJ", name: "Sunita Jadhav", contact: "sunita@onio.in", role: "Supervisor" },
+  { id: "tm-field", initials: "AS", name: "Amol Shinde", contact: "+91 97654 •••21", role: "Field staff" },
+];
 
 export const STANDARD_CHANNELS: Device["channels"] = [
   { id: "t-core", kind: "temperature", probe: "core" },

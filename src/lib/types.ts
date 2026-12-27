@@ -101,3 +101,13 @@ export interface Health {
   status: Status;
   reasons: Reason[];
 }
+
+export type TeamRole = "Owner" | "Supervisor" | "Field staff";
+
+export interface TeamMember {
+  id: string;
+  initials: string;
+  name: string;
+  contact: string;
+  role: TeamRole;
+}
