@@ -5,9 +5,11 @@ import { useSyncExternalStore } from "react";
 import { runAutomation } from "./automation";
 import { setCurrentLang, translate, type TKey, type Vars } from "./i18n";
 import { baseline, evaluate, latestReadings } from "./health";
-import { DEFAULT_AUTOMATION, DEFAULT_HALLS, DEFAULT_TEAM, DEFAULT_THRESHOLDS, seedAlerts, seedDevices } from "./seed";
+import { RELAYS, type TelemetryPayload } from "./protocol";
+import { DEFAULT_AUTOMATION, DEFAULT_HALLS, DEFAULT_TEAM, DEFAULT_THRESHOLDS, STANDARD_CHANNELS, seedAlerts, seedDevices, standardActuators } from "./seed";
 import { generateHistory, HISTORY_MS, LIVE_MS, sample } from "./sim";
 import type { Alert, AutomationRules, Device, Hall, Health, Lang, Point, TeamMember, Thresholds } from "./types";
+import { VARIETIES } from "./catalog";
 
 export interface KoshaState {
   now: number;
@@ -25,6 +27,7 @@ export interface KoshaState {
   selectedId: string | null;
   sheetOpen: boolean;
   team: TeamMember[];
+  liveIds: string[];
 }
 
 export type Role = "admin" | "operator";
@@ -53,6 +56,8 @@ let state: KoshaState | null = null;
 let removed: string[] = [];
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setInterval> | undefined;
+let liveTimer: ReturnType<typeof setInterval> | undefined;
+const liveIds = new Set<string>();
 
 function load(): Partial<Persisted> {
   try {
@@ -99,13 +104,16 @@ function init(): KoshaState {
   const series = Object.fromEntries(devices.map((d) => [d.id, generateHistory(d, anchor)]));
   const ids = devices.map((d) => d.id);
   const order = [...(saved.order ?? []).filter((id) => ids.includes(id)), ...ids.filter((id) => !saved.order?.includes(id))];
-  const automation = saved.automation ?? DEFAULT_AUTOMATION;
+  const automation =
+    saved.automation && typeof saved.automation.fan?.tempOn === "number" && typeof saved.automation.uvc?.rhOn === "number"
+      ? saved.automation
+      : DEFAULT_AUTOMATION;
   setCurrentLang(saved.lang ?? "en");
 
   return {
     now: anchor,
     anchor,
-    devices: devices.map((d) => ({ ...d, actuators: runAutomation(d, latestReadings(d, series[d.id]), automation, anchor).actuators })),
+    devices: devices.map((d) => ({ ...d, actuators: runAutomation(d, latestReadings(d, series[d.id]), automation, anchor, series[d.id]?.h2s).actuators })),
     order,
     series,
     alerts: seedAlerts(anchor).filter((a) => ids.includes(a.deviceId)),
@@ -118,6 +126,7 @@ function init(): KoshaState {
     selectedId: null,
     sheetOpen: false,
     team: saved.team?.length ? saved.team : DEFAULT_TEAM,
+    liveIds: [],
   };
 }
 
@@ -135,6 +144,7 @@ function tick() {
     const series = { ...s.series };
     const newAlerts: Alert[] = [];
     const devices = s.devices.map((d) => {
+      if (liveIds.has(d.id)) return d;
       const cur = { ...series[d.id] };
       for (const ch of d.channels) {
         const pts = cur[ch.id] ?? [];
@@ -144,7 +154,7 @@ function tick() {
       series[d.id] = cur;
       const accrued = d.actuators.map((a) => (a.on ? { ...a, runtimeToday: a.runtimeToday + dt } : a));
       const moved = { ...d, actuators: accrued, lastSeen: now, network: { ...d.network, rssi: jitter(d.network.rssi) } };
-      const { actuators, events } = runAutomation(moved, latestReadings(moved, cur), s.automation, now);
+      const { actuators, events } = runAutomation(moved, latestReadings(moved, cur), s.automation, now, cur.h2s);
       events.forEach((e, i) =>
         newAlerts.push({ id: `ev-${now}-${d.id}-${i}`, deviceId: d.id, severity: "info", title: e.title, detail: e.detail, ts: now, state: "resolved", read: false }),
       );
@@ -159,14 +169,124 @@ function jitter(rssi: number) {
   return Math.min(-48, Math.max(-78, n));
 }
 
+const LIVE_CHANNELS = [
+  ["t-core", "t1"],
+  ["rh-core", "rh1"],
+  ["t-top", "t2"],
+  ["rh-top", "rh2"],
+  ["h2s", "h2s"],
+] as const;
+
+function pushPoint(points: Point[] | undefined, t: number, v: number | null) {
+  if (v === null) return points ?? [];
+  if (points?.length && points[points.length - 1].t === t) return points;
+  const next = [...(points ?? []), { t, v }];
+  return next[0] && next[0].t < t - HISTORY_MS ? next.slice(1) : next;
+}
+
+function deviceFromLive(reading: TelemetryPayload & { receivedAt: number }): Device {
+  const actuators = standardActuators(reading.receivedAt).map((actuator) => {
+    const name = RELAYS[actuator.relay - 1];
+    if (!name) return actuator;
+    return {
+      ...actuator,
+      on: reading.relays[name],
+      mode: reading.auto[name] ? ("auto" as const) : ("manual" as const),
+      reason: reading.auto[name] ? "Live module" : "Manual override",
+      since: reading.receivedAt,
+    };
+  });
+  return {
+    id: reading.id,
+    model: "Onio Node S1",
+    firmware: reading.fw,
+    container: { name: `Module ${reading.id}`, variety: VARIETIES[0], loadKg: 2750, dims: { l: 5, w: 5, h: 6 }, loadedOn: reading.receivedAt },
+    channels: STANDARD_CHANNELS,
+    actuators,
+    network: { type: "wifi", ssid: "", rssi: reading.rssi, ip: reading.ip, mac: "" },
+    bay: null,
+    lastSeen: reading.receivedAt,
+    bootedAt: reading.receivedAt - reading.uptime * 1000,
+    profile: "steady",
+    seed: 1,
+  };
+}
+
+function applyLive(readings: (TelemetryPayload & { receivedAt: number })[]) {
+  if (!readings.length) return;
+  set((s) => {
+    const series = { ...s.series };
+    let devices = [...s.devices];
+    let order = [...s.order];
+    for (const reading of readings) {
+      liveIds.add(reading.id);
+      const existing = devices.find((d) => d.id === reading.id);
+      const base = existing ?? deviceFromLive(reading);
+      const cur = { ...(series[reading.id] ?? {}) };
+      for (const [channel, key] of LIVE_CHANNELS) cur[channel] = pushPoint(cur[channel], reading.receivedAt, reading[key]);
+      series[reading.id] = cur;
+      const next: Device = {
+        ...base,
+        firmware: reading.fw,
+        lastSeen: reading.receivedAt,
+        network: { ...base.network, rssi: reading.rssi, ip: reading.ip },
+        actuators: base.actuators.map((actuator) => {
+          const name = RELAYS[actuator.relay - 1];
+          if (!name) return actuator;
+          const on = reading.relays[name];
+          return {
+            ...actuator,
+            on,
+            mode: reading.auto[name] ? "auto" : "manual",
+            reason: reading.auto[name] ? actuator.reason : "Manual override",
+            since: on === actuator.on ? actuator.since : reading.receivedAt,
+          };
+        }),
+      };
+      devices = existing ? devices.map((d) => (d.id === reading.id ? next : d)) : [...devices, next];
+      if (!order.includes(reading.id)) order = [...order, reading.id];
+    }
+    return { ...s, devices, order, series, liveIds: [...liveIds], now: Date.now() };
+  }, false);
+}
+
+async function pullLive() {
+  try {
+    const res = await fetch("/api/live", { cache: "no-store" });
+    if (!res.ok) return;
+    const body = (await res.json()) as { devices?: (TelemetryPayload & { receivedAt: number })[] };
+    if (body.devices?.length) applyLive(body.devices);
+  } catch {
+    // The dashboard keeps the last reading if the check-in list is briefly unavailable.
+  }
+}
+
+function sendRelay(id: string, relay: number, value: boolean | "auto") {
+  const name = RELAYS[relay - 1];
+  if (!name || !liveIds.has(id)) return;
+  void fetch(`/api/live/${id}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ relays: { [name]: value } }),
+  });
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   if (!timer) timer = setInterval(tick, LIVE_MS);
+  if (!liveTimer) {
+    void pullLive();
+    liveTimer = setInterval(() => void pullLive(), 5000);
+  }
   return () => {
     listeners.delete(l);
     if (!listeners.size && timer) {
       clearInterval(timer);
       timer = undefined;
+    }
+    if (!listeners.size && liveTimer) {
+      clearInterval(liveTimer);
+      liveTimer = undefined;
     }
   };
 }
@@ -253,6 +373,8 @@ export const actions = {
   },
 
   setActuator(id: string, actId: string, on: boolean) {
+    const relay = state?.devices.find((d) => d.id === id)?.actuators.find((a) => a.id === actId)?.relay;
+    if (relay) sendRelay(id, relay, on);
     patchDevice(id, (d) => ({
       ...d,
       actuators: d.actuators.map((a) =>
@@ -262,12 +384,14 @@ export const actions = {
   },
 
   setAuto(id: string, actId: string) {
+    const relay = state?.devices.find((d) => d.id === id)?.actuators.find((a) => a.id === actId)?.relay;
+    if (relay) sendRelay(id, relay, "auto");
     set((s) => ({
       ...s,
       devices: s.devices.map((d) => {
         if (d.id !== id) return d;
         const reset = { ...d, actuators: d.actuators.map((a) => (a.id === actId ? { ...a, mode: "auto" as const, since: 0 } : a)) };
-        const next = runAutomation(reset, latestReadings(reset, s.series[d.id]), s.automation, s.now).actuators;
+        const next = runAutomation(reset, latestReadings(reset, s.series[d.id]), s.automation, s.now, s.series[d.id]?.h2s).actuators;
         return { ...reset, actuators: next.map((a) => (a.since === 0 ? { ...a, since: s.now } : a)) };
       }),
     }));
@@ -321,6 +445,7 @@ export const actions = {
     try {
       localStorage.removeItem(KEY);
     } catch {}
+    liveIds.clear();
     removed = [];
     state = init();
     listeners.forEach((l) => l());

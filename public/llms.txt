@@ -1,0 +1,19 @@
+# Onio
+
+> Smart monitoring for onion storage: sensors for temperature, humidity and spoilage odour in every container.
+
+Onio is warehouse software for onion storage. The public site explains the product, publishes storage notes, and links to sign-in.
+
+## Pages
+
+- [Home](/): product overview, sensors, features, testimonials and FAQ
+- [Blog](/blog): notes on onion storage, sensors and warehouse monitoring
+- [Privacy](/privacy)
+- [Terms](/terms)
+- [Cookies](/cookies)
+- [Sign in](/login)
+- [Create account](/signup)
+
+## Contact
+
+- help@onio.in

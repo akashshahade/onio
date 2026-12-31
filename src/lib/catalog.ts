@@ -45,7 +45,7 @@ export const ACTUATORS: Record<ActuatorKind, { label: string; short: string; ico
   aux: { label: "Spare relay", short: "Aux", icon: Plug, purpose: "Free fourth channel for a siren, humidifier or extra fan." },
 };
 
-export const VARIETIES = ["Nashik red (Rabi)", "Bhima Super", "Bhima Shakti", "N-2-4-1", "Agrifound Light Red", "White onion"];
+export const VARIETIES = ["Red onion (Rabi)", "Bhima Super", "Bhima Shakti", "N-2-4-1", "Agrifound Light Red", "White onion"];
 
 export function fmt(kind: MetricKind, v: number | undefined) {
   if (v === undefined || Number.isNaN(v)) return "—";

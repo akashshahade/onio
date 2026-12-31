@@ -186,7 +186,7 @@ function DeviceDetail({ s, device }: { s: KoshaState; device: Device }) {
           </div>
           <div className="divide-y">
             {device.actuators.map((a) => (
-              <ActuatorRow key={a.id} deviceId={device.id} a={a} maxCycles={s.automation.uvc.maxCycles} />
+              <ActuatorRow key={a.id} deviceId={device.id} a={a} />
             ))}
           </div>
         </section>

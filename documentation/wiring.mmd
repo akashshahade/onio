@@ -1,0 +1,16 @@
+flowchart LR
+  PSU["5V 2A adapter"] --> ESP["ESP32 DevKit"]
+  PSU --> MQ["MQ-136 5V"]
+  PSU --> REL["5V 4-channel relay"]
+  ESP -->|"3.3V + 4.7k pull-ups"| SHT1["SHT40 core<br/>SDA GPIO 21<br/>SCL GPIO 22"]
+  ESP -->|"3.3V + 4.7k pull-ups"| SHT2["SHT40 top<br/>SDA GPIO 32<br/>SCL GPIO 33"]
+  ESP -->|"3.3V"| OLED["SSD1306 OLED<br/>SDA GPIO 21<br/>SCL GPIO 22"]
+  MQ -->|"AO"| DIV["10k / 20k divider"]
+  DIV --> ADC["GPIO 34"]
+  ESP -->|"GPIO 26"| REL
+  ESP -->|"GPIO 27"| REL
+  ESP -->|"GPIO 25"| REL
+  ESP -->|"GPIO 13"| REL
+  REL --> FAN["Fan<br/>own supply"]
+  REL --> PAD["Cooling pad<br/>own supply"]
+  REL --> UVC["UV-C lamp<br/>own supply"]

@@ -11,6 +11,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: { position: "bottom-left" },
+  images: {
+    qualities: [75, 90],
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

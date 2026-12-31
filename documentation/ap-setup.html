@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Onio setup</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font: 16px/1.45 -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #171717;
+      background: #f6f7f6;
+    }
+    main {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 20px; letter-spacing: -.03em; }
+    .mark { width: 32px; height: 32px; border-radius: 9px; background: #1c1c1c; position: relative; flex: 0 0 auto; }
+    .mark:after { content: ""; position: absolute; inset: 10px 10px 6px; border-radius: 50%; background: #3ecf8e; }
+    .tag { margin: 2px 0 0 42px; color: #707070; font-size: 12px; }
+    h1 { font-size: 24px; letter-spacing: -.03em; margin: 22px 0 6px; }
+    p { color: #5f5f5f; margin: 0 0 16px; }
+    .card { background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 6px; max-height: 220px; overflow: auto; }
+    .net {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      min-height: 48px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    }
+    .net:hover, .net.sel { background: #ecfaf3; }
+    .muted { color: #8a8a8a; font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    input {
+      width: 100%; height: 48px; border: 1px solid #d8d8d8; border-radius: 12px;
+      padding: 0 12px; font: 16px inherit; background: #fff;
+    }
+    input:focus { outline: none; border-color: #3ecf8e; box-shadow: 0 0 0 3px #3ecf8e33; }
+    button {
+      width: 100%; height: 50px; margin-top: 18px; border: 0; border-radius: 12px;
+      background: #3ecf8e; color: #171717; font: 650 16px inherit;
+    }
+    details { margin-top: 14px; background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; padding: 10px 12px; }
+    summary { cursor: pointer; color: #404040; font-size: 14px; font-weight: 600; min-height: 28px; }
+    footer { margin-top: 22px; text-align: center; color: #8a8a8a; font-size: 12px; }
+    .preview { margin-top: 10px; font-size: 12px; color: #8a8a8a; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo"><span class="mark"></span>onio</div>
+    <p class="tag">Smarter Crop Care</p>
+    <h1>Connect this module</h1>
+    <p>Choose the warehouse Wi-Fi. The module joins it and starts sending readings.</p>
+    <div class="card" id="list">
+      <div class="net sel" data-ssid="Warehouse-2G"><span>Warehouse-2G</span><span class="muted">Secured · -52 dBm</span></div>
+      <div class="net" data-ssid="Store-Office"><span>Store-Office</span><span class="muted">Secured · -67 dBm</span></div>
+      <div class="net" data-ssid="Yard-Guest"><span>Yard-Guest</span><span class="muted">-74 dBm</span></div>
+    </div>
+    <form id="setup">
+      <label for="ssid">Network</label>
+      <input id="ssid" name="ssid" value="Warehouse-2G" required autocomplete="off">
+      <label for="pass">Password</label>
+      <input id="pass" name="pass" type="password" autocomplete="current-password">
+      <details>
+        <summary>Server and device</summary>
+        <label for="server">Server URL</label>
+        <input id="server" name="server" placeholder="https://your-app.vercel.app/api/ingest" value="http://192.168.1.4:3000/api/ingest">
+        <label for="id">Device ID</label>
+        <input id="id" name="id" placeholder="KSH-1044" value="KSH-1044">
+        <label for="key">Device key</label>
+        <input id="key" name="key" type="password" placeholder="Leave blank to keep">
+      </details>
+      <button type="submit">Save and connect</button>
+    </form>
+    <p class="preview">Preview only. On the module, this page is served at http://192.168.4.1 and the network list comes from a live scan.</p>
+    <footer>© 2027 Akash Shahade</footer>
+  </main>
+  <script>
+    const list = document.getElementById("list");
+    const ssid = document.getElementById("ssid");
+    const pass = document.getElementById("pass");
+    list.addEventListener("click", (event) => {
+      const row = event.target.closest(".net");
+      if (!row) return;
+      list.querySelectorAll(".net").forEach((el) => el.classList.remove("sel"));
+      row.classList.add("sel");
+      ssid.value = row.dataset.ssid;
+      pass.focus();
+    });
+    document.getElementById("setup").addEventListener("submit", (event) => {
+      event.preventDefault();
+      alert("Preview only. On the module this saves Wi-Fi and restarts.");
+    });
+  </script>
+</body>
+</html>

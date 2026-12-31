@@ -1,78 +1,71 @@
-import { coreDelta, pick, type Readings } from "./health";
-import type { Actuator, AutomationRules, Device } from "./types";
-
-const REST_MS = 40 * 60 * 1000;
+import { pick, type Readings } from "./health";
+import type { Actuator, AutomationRules, Device, Point } from "./types";
 
 export interface AutomationEvent {
   title: string;
   detail: string;
 }
 
+function gasSpike(points: Point[] | undefined, current: number | undefined, samples: number, percent: number) {
+  if (current === undefined || !points || points.length < samples) return false;
+  const window = points.slice(-samples);
+  const baseline = window.reduce((sum, p) => sum + p.v, 0) / window.length;
+  return baseline > 0 && current > baseline * (1 + percent / 100);
+}
+
 /** Mirrors the relay logic the module runs on-device, so the UI can explain every switch. */
-export function runAutomation(device: Device, r: Readings, rules: AutomationRules, now: number) {
+export function runAutomation(
+  device: Device,
+  r: Readings,
+  rules: AutomationRules,
+  now: number,
+  h2sSeries?: Point[],
+) {
   const h2s = pick(device, r, "h2s");
-  const rh = Math.max(pick(device, r, "humidity", "core") ?? 0, pick(device, r, "humidity", "top") ?? 0);
-  const top = pick(device, r, "temperature", "top") ?? pick(device, r, "temperature", "core");
-  const delta = coreDelta(device, r);
+  const rh = Math.max(pick(device, r, "humidity", "core") ?? Number.NEGATIVE_INFINITY, pick(device, r, "humidity", "top") ?? Number.NEGATIVE_INFINITY);
+  const temp = Math.max(pick(device, r, "temperature", "core") ?? Number.NEGATIVE_INFINITY, pick(device, r, "temperature", "top") ?? Number.NEGATIVE_INFINITY);
+  const tempTrigger = Number.isFinite(temp) && temp > rules.fan.tempOn;
+  const humidityTrigger = Number.isFinite(rh) && rh > rules.uvc.rhOn;
+  const spike = gasSpike(h2sSeries, h2s, rules.uvc.baselineSamples, rules.uvc.gasSpikePercent);
   const events: AutomationEvent[] = [];
   const where = device.container.name;
 
   const actuators = device.actuators.map((a): Actuator => {
     if (a.mode === "manual") return a;
-    let { on, reason, until, cycles } = a;
+    let { on, reason } = a;
 
-    if (a.kind === "fan") {
-      const trigger =
-        h2s !== undefined && h2s >= rules.fan.h2sOn
-          ? `H₂S above ${rules.fan.h2sOn} ppm`
-          : rh >= rules.fan.rhOn
-            ? `Humidity above ${rules.fan.rhOn}%`
-            : delta !== undefined && delta >= rules.fan.deltaOn
-              ? `Core ${delta.toFixed(1)} °C above top`
-              : null;
-      const clear = (h2s ?? 0) < rules.fan.h2sOn * 0.75 && rh < rules.fan.rhOff && (delta ?? 0) < rules.fan.deltaOn - 1;
-      if (trigger) {
-        on = true;
-        reason = trigger;
-      } else if (clear) {
-        on = false;
-        reason = "Standby";
+    if (a.kind === "fan" || a.kind === "cooling") {
+      const next = tempTrigger;
+      const nextReason = next ? `Temperature above ${rules.fan.tempOn} °C` : "Standby";
+      if (next !== on) {
+        events.push({
+          title: `${a.kind === "fan" ? "Fan" : "Cooling pad"} ${next ? "started" : "stopped"} · ${where}`,
+          detail: next ? nextReason : "Air is back within range.",
+        });
       }
-    }
-
-    if (a.kind === "cooling" && top !== undefined) {
-      if (top >= rules.cooling.tempOn && rh < rules.cooling.rhMax) {
-        on = true;
-        reason = `Top probe above ${rules.cooling.tempOn} °C`;
-      } else if (top < rules.cooling.tempOff || rh >= rules.cooling.rhMax + 3) {
-        on = false;
-        reason = rh >= rules.cooling.rhMax && top >= rules.cooling.tempOn ? "Held off · too humid to cool" : "Standby";
-      }
+      on = next;
+      reason = nextReason;
     }
 
     if (a.kind === "uvc") {
-      const n = cycles ?? 0;
-      if (on && until && now >= until) {
-        on = false;
-        until = undefined;
-        reason = n >= rules.uvc.maxCycles ? "Daily limit reached" : "Resting between cycles";
-        events.push({ title: `UV-C cycle ${n} complete · ${where}`, detail: `${rules.uvc.cycleMin} min treatment finished.` });
-      } else if (!on && h2s !== undefined && h2s >= rules.uvc.h2sOn && n < rules.uvc.maxCycles && now - a.since >= REST_MS) {
-        on = true;
-        cycles = n + 1;
-        until = now + rules.uvc.cycleMin * 60 * 1000;
-        reason = "Odour treatment";
-        events.push({ title: `UV-C cycle ${cycles} started · ${where}`, detail: `H₂S above ${rules.uvc.h2sOn} ppm.` });
-      } else if (!on && (h2s === undefined || h2s < rules.uvc.h2sOn)) {
-        reason = "Standby";
+      const next = humidityTrigger || spike;
+      const nextReason = spike ? `Gas ${rules.uvc.gasSpikePercent}% above baseline` : humidityTrigger ? `Humidity above ${rules.uvc.rhOn}%` : "Standby";
+      if (next !== on) {
+        events.push({
+          title: `UV-C ${next ? "started" : "stopped"} · ${where}`,
+          detail: next ? nextReason : "Air is back within range.",
+        });
       }
+      on = next;
+      reason = nextReason;
     }
 
-    if (a.kind === "fan" && on !== a.on) {
-      events.push({ title: `Fan ${on ? "started" : "stopped"} · ${where}`, detail: on ? reason : "Air is back within range." });
+    if (a.kind === "aux") {
+      on = false;
+      reason = "Not assigned";
     }
 
-    return { ...a, on, reason, until, cycles, since: on !== a.on ? now : a.since };
+    return { ...a, on, reason, until: undefined, since: on !== a.on ? now : a.since };
   });
 
   return { actuators, events };

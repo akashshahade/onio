@@ -8,7 +8,6 @@ import {
   Check,
   ChevronsUpDown,
   Cpu,
-  Languages,
   LayoutGrid,
   LifeBuoy,
   LogOut,
@@ -22,9 +21,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useAccount } from "@/components/auth/account-provider";
 import { Logo } from "@/components/brand/logo";
 import { DeviceSheet } from "@/components/kosha/device-sheet";
 import { SeverityIcon } from "@/components/kosha/status";
+import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,16 +37,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { LANGS, type TKey } from "@/lib/i18n";
-import { WAREHOUSE } from "@/lib/seed";
-import { USERS, actions, healthOf, useKosha, useNow, useT, type KoshaState, type Role } from "@/lib/store";
+import { initials } from "@/lib/account";
+import { type TKey } from "@/lib/i18n";
+import { actions, healthOf, useKosha, useNow, useT, type KoshaState } from "@/lib/store";
 import { cn, timeAgo } from "@/lib/utils";
 
 const NAV: { group: TKey; items: { href: string; key: TKey; icon: LucideIcon }[] }[] = [
   {
     group: "nav.monitor",
     items: [
-      { href: "/", key: "nav.overview", icon: LayoutGrid },
+      { href: "/app", key: "nav.overview", icon: LayoutGrid },
       { href: "/warehouse", key: "nav.warehouse", icon: Warehouse },
       { href: "/alerts", key: "nav.alerts", icon: Bell },
     ],
@@ -71,7 +72,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const t = useT();
-  const current = NAV.flatMap((g) => g.items).find((i) => (i.href === "/" ? pathname === "/" : pathname.startsWith(i.href)));
+  const { account } = useAccount();
+  const current = NAV.flatMap((g) => g.items).find((i) => (i.href === "/app" ? pathname === "/app" : pathname === i.href || pathname.startsWith(`${i.href}/`)));
 
   return (
     <div className="flex min-h-dvh bg-canvas">
@@ -92,13 +94,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu />
           </Button>
           <nav aria-label={t("Breadcrumb")} className="flex min-w-0 items-center gap-2 text-[13px]">
-            <span className="hidden truncate text-muted-foreground sm:inline">{t(WAREHOUSE.name)}</span>
+            <span className="hidden truncate text-muted-foreground sm:inline">{account.warehouse.name || t("Warehouse")}</span>
             <span className="hidden text-subtle sm:inline">/</span>
             <span className="truncate font-medium text-ink">{current ? t(current.key) : ""}</span>
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <LiveIndicator />
-            <LanguageMenu />
+            <LanguageSwitcher />
             <Notifications />
           </div>
         </header>
@@ -114,14 +116,14 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const s = useKosha();
   const t = useT();
+  const { account, email, signOut } = useAccount();
   const openAlerts = s?.alerts.filter((a) => a.state === "open").length ?? 0;
-  const role: Role = s?.role ?? "admin";
-  const user = USERS[role];
+  const displayName = account.fullName || email;
 
   return (
     <div className="flex h-full w-full flex-col">
       <div className="flex h-14 items-center px-5">
-        <Link href="/" onClick={onNavigate} aria-label={t("Onio home")}>
+        <Link href="/app" onClick={onNavigate} aria-label={t("Onio home")}>
           <Logo tagline />
         </Link>
       </div>
@@ -133,8 +135,8 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
               <Warehouse className="size-4" strokeWidth={1.8} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink">{t(WAREHOUSE.name)}</span>
-              <span className="block truncate text-[11.5px] text-muted-foreground">{t(WAREHOUSE.location)}</span>
+              <span className="block truncate text-[13px] font-medium text-ink">{account.warehouse.name || t("Warehouse")}</span>
+              <span className="block truncate text-[11.5px] text-muted-foreground">{account.warehouse.location}</span>
             </span>
             <ChevronsUpDown className="size-3.5 shrink-0 text-subtle" />
           </DropdownMenuTrigger>
@@ -142,7 +144,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
             <DropdownMenuLabel>{t("Warehouses")}</DropdownMenuLabel>
             <DropdownMenuItem>
               <Warehouse />
-              <span className="flex-1 truncate">{t(WAREHOUSE.name)}</span>
+              <span className="flex-1 truncate">{account.warehouse.name || t("Warehouse")}</span>
               <Check className="text-primary-strong" />
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -160,7 +162,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
             <p className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-subtle">{t(g.group)}</p>
             <ul className="space-y-0.5">
               {g.items.map((item) => {
-                const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                const active = item.href === "/app" ? pathname === "/app" : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
                 return (
                   <li key={item.href}>
@@ -193,31 +195,29 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         {s && <FleetStatus s={s} />}
         <DropdownMenu>
           <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-muted data-[state=open]:bg-muted">
-            <span className="flex size-8 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{user.initials}</span>
+            <span className="flex size-8 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{initials(displayName)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink">{t(user.name)}</span>
-              <span className="block truncate text-[11.5px] text-muted-foreground">{t(user.title)}</span>
+              <span className="block truncate text-[13px] font-medium text-ink">{displayName}</span>
+              <span className="block truncate text-[11.5px] text-muted-foreground">{email}</span>
             </span>
             <ChevronsUpDown className="size-3.5 text-subtle" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="top" className="w-[240px]">
             <DropdownMenuLabel className="normal-case tracking-normal">
-              <span className="block text-[13px] font-medium text-ink">{t(user.name)}</span>
-              <span className="block text-[12px] font-normal text-muted-foreground">{user.email}</span>
+              <span className="block text-[13px] font-medium text-ink">{displayName}</span>
+              <span className="block text-[12px] font-normal text-muted-foreground">{email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>{t("Demo: view as")}</DropdownMenuLabel>
-            {(Object.keys(USERS) as Role[]).map((r) => (
-              <DropdownMenuItem key={r} onSelect={() => actions.setRole(r)}>
-                <span className="flex-1">{t(r === "admin" ? "Admin (developer)" : "Operator (customer)")}</span>
-                {role === r && <Check className="text-primary-strong" />}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/profile" onClick={onNavigate}>
+                <UserRound />
+                {t("Profile")}
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/settings#team" onClick={onNavigate}>
                 <UserRound />
-                {t("Profile and team")}
+                {t("Team")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
@@ -227,7 +227,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive">
+            <DropdownMenuItem variant="destructive" onSelect={() => void signOut()}>
               <LogOut />
               {t("Log out")}
             </DropdownMenuItem>
@@ -270,32 +270,6 @@ function LiveIndicator() {
       <span className="font-medium text-ink">{t("live")}</span>
       <span className="text-muted-foreground tabular">· {ago}</span>
     </div>
-  );
-}
-
-function LanguageMenu() {
-  const s = useKosha();
-  const t = useT();
-  const lang = s?.lang ?? "en";
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 px-2.5 text-muted-foreground" aria-label={t("Change language")}>
-          <Languages />
-          <span className="hidden text-[12.5px] md:inline">{LANGS.find((l) => l.id === lang)?.native}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t("Language")}</DropdownMenuLabel>
-        {LANGS.map((l) => (
-          <DropdownMenuItem key={l.id} onSelect={() => actions.setLang(l.id)}>
-            <span className="flex-1">{l.native}</span>
-            <span className="text-[12px] text-subtle">{l.label}</span>
-            {l.id === lang && <Check className="text-primary-strong" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 

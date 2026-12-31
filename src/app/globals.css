@@ -141,6 +141,20 @@
     background-image: radial-gradient(circle at 1px 1px, rgb(23 23 23 / 0.07) 1px, transparent 0);
     background-size: 20px 20px;
   }
+  .bg-landing-grid {
+    background-image:
+      linear-gradient(to right, rgb(20 20 20 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(20 20 20 / 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .bg-hero-grid {
+    background-color: #fff;
+    background-image:
+      linear-gradient(to right, rgb(24 24 27 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(24 24 27 / 0.07) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center top;
+  }
 }
 
 @keyframes live-ping {

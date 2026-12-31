@@ -1,4 +1,6 @@
+import { auth } from "./locales/auth";
 import { common } from "./locales/common";
+import { marketing } from "./locales/marketing";
 import { data } from "./locales/data";
 import { ops } from "./locales/ops";
 import { overview } from "./locales/overview";
@@ -80,7 +82,7 @@ const dict = {
 export type TKey = keyof typeof dict;
 export type Vars = Record<string, string | number>;
 
-const LOCALES: Locale[] = [common, data, overview, shell, ops, system];
+const LOCALES: Locale[] = [common, data, overview, shell, ops, system, auth, marketing];
 const PHRASES: Phrases = Object.assign({}, ...LOCALES.map((l) => l.phrases ?? {}));
 const RULES: Rule[] = LOCALES.flatMap((l) => l.rules ?? []);
 

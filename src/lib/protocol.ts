@@ -30,14 +30,9 @@ export interface DeviceCommand {
   relays?: Partial<Record<RelayName, boolean | "auto">>;
   intervalSec?: number;
   rules?: {
-    fanRhOn: number;
-    fanRhOff: number;
-    fanH2sOn: number;
-    coolTempOn: number;
-    coolTempOff: number;
-    coolRhMax: number;
-    uvcH2sOn: number;
-    uvcCycleMin: number;
+    tempOn: number;
+    rhOn: number;
+    gasSpikePercent: number;
   };
 }
 

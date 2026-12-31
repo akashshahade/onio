@@ -51,6 +51,14 @@ export const system: Locale = {
       "ये सेटिंग्स न मॉड्यूल को भेजी जाती हैं, न सर्वर पर सहेजी जाती हैं।",
       "ही सेटिंग्ज मॉड्यूलना पाठवली जात नाहीत किंवा सर्व्हरवर जतन केली जात नाहीत.",
     ],
+    "{n} module reporting live readings.": [
+      "{n} मॉड्यूल लाइव रीडिंग भेज रहा है।",
+      "{n} मॉड्यूल लाइव्ह रीडिंग पाठवत आहे.",
+    ],
+    "No module has checked in yet. Demo readings stay on screen until a real ESP32 posts to this app.": [
+      "अभी कोई मॉड्यूल नहीं जुड़ा है। जब तक असली ESP32 इस ऐप पर डेटा न भेजे, डेमो रीडिंग दिखती रहेंगी।",
+      "अजून कोणतेही मॉड्यूल जोडलेले नाही. खरा ESP32 या अ‍ॅपवर डेटा पाठवेपर्यंत डेमो रीडिंग दिसतील.",
+    ],
     "Demo settings and readings: broker connection, ping, and saving settings are not connected to real devices yet.": [
       "डेमो सेटिंग्स और रीडिंग: ब्रोकर कनेक्शन, पिंग और सेटिंग्स सहेजना अभी असली डिवाइस से नहीं जुड़े हैं।",
       "डेमो सेटिंग्ज आणि रीडिंग: ब्रोकर कनेक्शन, पिंग आणि सेटिंग्ज जतन करणे अजून खऱ्या उपकरणांशी जोडलेले नाही.",
@@ -410,9 +418,9 @@ export const system: Locale = {
     "All good": ["सब ठीक है", "सर्व ठीक आहे"],
     Operational: ["चालू है", "सुरू आहे"],
     "On-site visit": ["गोदाम पर विज़िट", "प्रत्यक्ष भेट"],
-    "Technicians cover Nashik, Pune and Ahmednagar districts. Visits are free during your first season.": [
-      "तकनीशियन नाशिक, पुणे और अहमदनगर ज़िलों में आते हैं। पहले सीज़न में विज़िट मुफ़्त है।",
-      "तंत्रज्ञ नाशिक, पुणे आणि अहमदनगर जिल्ह्यांत येतात. पहिल्या हंगामात भेट मोफत आहे.",
+    "Technicians can visit the warehouse during your first season.": [
+      "तकनीशियन पहले सीज़न में गोदाम पर आ सकते हैं।",
+      "तंत्रज्ञ पहिल्या हंगामात गोदामावर येऊ शकतात.",
     ],
     "Common questions": ["अक्सर पूछे जाने वाले सवाल", "नेहमीचे प्रश्न"],
   },

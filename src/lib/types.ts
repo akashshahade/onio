@@ -86,9 +86,9 @@ export interface Thresholds {
 }
 
 export interface AutomationRules {
-  fan: { rhOn: number; rhOff: number; h2sOn: number; deltaOn: number };
-  cooling: { tempOn: number; tempOff: number; rhMax: number };
-  uvc: { h2sOn: number; cycleMin: number; maxCycles: number };
+  fan: { tempOn: number };
+  cooling: { tempOn: number };
+  uvc: { rhOn: number; gasSpikePercent: number; baselineSamples: number };
 }
 
 export interface Reason {

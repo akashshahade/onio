@@ -1,26 +1,36 @@
 /*
-  Onio Node S1 — ESP32 firmware (starter / plumbing)
+  Onio Node S1 — ESP32 firmware
 
   Hardware
-    - 2 × SHT40 (both have I2C address 0x44, so each sits on its own I2C bus)
-        Sensor 1: SDA 21, SCL 22   (Wire)
-        Sensor 2: SDA 32, SCL 33   (Wire1)
-    - MQ-136 H2S module: AO -> voltage divider (5 V -> 3.3 V) -> GPIO 34
-    - 4-channel relay board (active LOW): Fan 26, Cooling 27, UV-C 25, Aux 13
+    - 2 × SHT40 probes at 3.3 V only. Both use I2C address 0x44, so each sits on its own bus.
+        Sensor 1 core: SDA 21, SCL 22   (Wire)   Red 3V3, Black GND, Yellow SDA, Green SCL
+        Sensor 2 top:  SDA 32, SCL 33   (Wire1)  same colours
+        Add 4.7 kΩ pull-ups from each SDA and SCL line to 3.3 V if the module does not already have them.
+    - 0.96" SSD1306 OLED, I2C 0x3C, shares Wire with sensor 1: SDA 21, SCL 22, VCC 3.3 V
+    - MQ-136 H2S module at 5 V. AO -> 10 kΩ / 20 kΩ divider -> GPIO 34. Do not feed AO straight into the ESP32.
+    - 5 V 4-channel relay board, active LOW: Fan 26, Cooling 27, UV-C 25, Aux 13
     - Setup button: BOOT (GPIO 0). Hold 5 s to forget Wi-Fi and reopen setup.
-    - Power: 5 V adapter (3 A recommended with 4 relays + MQ heater)
+    - Power: 5 V 2 A adapter for the ESP32, sensors, OLED and relay board. Power the fan, UV-C and cooling pad from their own supply.
+
+  Relay thresholds (from the first prototype)
+    Temp > 30 °C                 Fan + cooling pad ON
+    RH > 70 %                    UV-C ON
+    Gas raw > baseline + 30 %    UV-C ON, alarm on OLED
+    All within limits            Relays OFF
+    Spare / aux                  unused
 
   Libraries (Arduino Library Manager)
     - Adafruit SHT4x
+    - Adafruit SSD1306
+    - Adafruit GFX Library
     - ArduinoJson (v7)
     Board: "ESP32 Dev Module" (esp32 core 3.x)
 
-  Wi-Fi setup — two ways
-    1. Hotspot: on first boot the node starts Wi-Fi "Onio-Setup-XXXX" (password onio1234).
-       Join it from a phone; the setup page opens (or go to http://192.168.4.1).
-       Pick your Wi-Fi, enter the password, server URL, device ID and key. Save.
-    2. USB: the serial protocol below is available for a separate serial client.
-       USB setup is not yet connected to the Onio app.
+  Wi-Fi setup
+    On first boot the node starts Wi-Fi "Onio-Setup-XXXX" (password onio1234).
+    Join it from a phone; the setup page opens (or go to http://192.168.4.1).
+    Pick your Wi-Fi, enter the password, server URL, device ID and key. Save.
+    USB serial setup is available for a separate serial client. It is not yet connected to the Onio app.
 
   Serial protocol (115200 baud, one JSON object per line)
     -> {"cmd":"info"}                       <- {"type":"info","id":...,"fw":...,"wifi":...,"ip":...}
@@ -37,9 +47,11 @@
 #include <WiFiClientSecure.h>
 #include <Wire.h>
 #include <Adafruit_SHT4x.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 #include <ArduinoJson.h>
 
-#define FW_VERSION "0.1.0"
+#define FW_VERSION "0.3.0"
 
 // ---------- Pins ----------
 const int PIN_SDA1 = 21, PIN_SCL1 = 22;
@@ -50,37 +62,49 @@ const int RELAY_PINS[4] = {26, 27, 25, 13};  // fan, cooling, uvc, aux
 const char* RELAY_NAMES[4] = {"fan", "cooling", "uvc", "aux"};
 const bool RELAY_ACTIVE_LOW = true;
 
+// ---------- Thresholds from the first prototype ----------
+const float TEMP_THRESHOLD_C = 30.0;
+const float HUMIDITY_THRESHOLD = 70.0;
+const float GAS_SPIKE_PERCENT = 30.0;
+const int BASELINE_SAMPLES = 20;
+
 // ---------- MQ-136 calibration (adjust after burn-in) ----------
-const float MQ_VC = 5.0;         // sensor supply
-const float MQ_RL = 10.0;        // load resistor on module, kΩ
-const float MQ_DIVIDER = 1.5;    // AO voltage / ADC voltage (e.g. 10k/20k divider)
-float mqR0 = 20.0;               // Rs in clean air, kΩ — calibrate and store
-const float MQ_A = 36.737, MQ_B = -3.536;  // H2S curve from datasheet fit
+const float MQ_VC = 5.0;
+const float MQ_RL = 10.0;
+const float MQ_DIVIDER = 1.5;
+float mqR0 = 20.0;
+const float MQ_A = 36.737, MQ_B = -3.536;
 
 // ---------- State ----------
 Preferences prefs;
 WebServer web(80);
 DNSServer dns;
 Adafruit_SHT4x sht1, sht2;
-bool sht1ok = false, sht2ok = false;
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+bool sht1ok = false, sht2ok = false, oledOk = false;
 bool apMode = false;
+uint32_t bootedAt = 0;
 
 String cfgSsid, cfgPass, cfgServer, cfgId, cfgKey;
-uint32_t intervalMs = 30000;
+uint32_t intervalMs = 15000;
 uint32_t lastPost = 0, lastRead = 0, btnDownAt = 0;
 
 float t1 = NAN, rh1 = NAN, t2 = NAN, rh2 = NAN, h2s = NAN;
 int h2sRaw = 0;
 bool relayOn[4] = {false, false, false, false};
 bool relayAuto[4] = {true, true, true, true};
+bool alarmActive = false;
 
-// Local rules so equipment keeps working without internet. Updated from the app.
+float gasBaselineBuffer[BASELINE_SAMPLES];
+int gasBufferIndex = 0;
+bool gasBufferFilled = false;
+float gasBaseline = 0;
+
 struct Rules {
-  float fanRhOn = 72, fanRhOff = 68, fanH2sOn = 0.8;
-  float coolTempOn = 31, coolTempOff = 29, coolRhMax = 65;
-  float uvcH2sOn = 1.0; int uvcCycleMin = 20;
+  float tempOn = TEMP_THRESHOLD_C;
+  float rhOn = HUMIDITY_THRESHOLD;
+  float gasSpikePercent = GAS_SPIKE_PERCENT;
 } rules;
-uint32_t uvcUntil = 0, uvcRestUntil = 0;
 
 // ---------- Helpers ----------
 void setRelay(int i, bool on) {
@@ -151,37 +175,56 @@ String scanJson() {
   return out;
 }
 
+float maxValid(float a, float b) {
+  if (isnan(a)) return b;
+  if (isnan(b)) return a;
+  return a > b ? a : b;
+}
+
+void updateGasBaseline() {
+  if (!gasBufferFilled) return;
+  float sum = 0;
+  for (int i = 0; i < BASELINE_SAMPLES; i++) sum += gasBaselineBuffer[i];
+  gasBaseline = sum / BASELINE_SAMPLES;
+}
+
 // ---------- Setup page (served in hotspot mode) ----------
 const char SETUP_HTML[] PROGMEM = R"HTML(<!doctype html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Onio setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Onio setup</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px -apple-system,Segoe UI,Roboto,sans-serif;color:#171717;background:#fafafa}
-main{max-width:420px;margin:0 auto;padding:28px 20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em}
-.mark{width:28px;height:28px;border-radius:8px;background:#1c1c1c;position:relative}
-.mark:after{content:"";position:absolute;inset:9px 9px 5px;border-radius:50%;background:#3ecf8e}
-h1{font-size:22px;letter-spacing:-.02em;margin:24px 0 4px}p{color:#707070;margin:0 0 18px;line-height:1.5}
-.card{background:#fff;border:1px solid #ededed;border-radius:14px;padding:6px}
-.net{display:flex;justify-content:space-between;padding:12px;border-radius:10px;cursor:pointer}
-.net:hover,.net.sel{background:#ecfaf3}.muted{color:#a3a3a3;font-size:13px}
-label{display:block;font-size:13px;font-weight:500;margin:16px 0 6px}
-input{width:100%;height:42px;border:1px solid #dfdfdf;border-radius:10px;padding:0 12px;font:inherit}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font:16px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;color:#171717;background:#f6f7f6}
+main{max-width:420px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:20px;letter-spacing:-.03em}
+.mark{width:32px;height:32px;border-radius:9px;background:#1c1c1c;position:relative;flex:0 0 auto}
+.mark:after{content:"";position:absolute;inset:10px 10px 6px;border-radius:50%;background:#3ecf8e}
+.tag{margin:2px 0 0 42px;color:#707070;font-size:12px}
+h1{font-size:24px;letter-spacing:-.03em;margin:22px 0 6px}p{color:#5f5f5f;margin:0 0 16px}
+.card{background:#fff;border:1px solid #e6e6e6;border-radius:16px;padding:6px;max-height:220px;overflow:auto}
+.net{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border-radius:12px;cursor:pointer}
+.net:hover,.net.sel{background:#ecfaf3}.muted{color:#8a8a8a;font-size:13px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input{width:100%;height:48px;border:1px solid #d8d8d8;border-radius:12px;padding:0 12px;font:16px inherit;background:#fff}
 input:focus{outline:none;border-color:#3ecf8e;box-shadow:0 0 0 3px #3ecf8e33}
-button{width:100%;height:44px;margin-top:20px;border:0;border-radius:10px;background:#3ecf8e;color:#171717;font:600 15px inherit;cursor:pointer}
-details{margin-top:16px}summary{cursor:pointer;color:#707070;font-size:13px}
+button{width:100%;height:50px;margin-top:18px;border:0;border-radius:12px;background:#3ecf8e;color:#171717;font:650 16px inherit}
+details{margin-top:14px;background:#fff;border:1px solid #e6e6e6;border-radius:14px;padding:10px 12px}
+summary{cursor:pointer;color:#404040;font-size:14px;font-weight:600;min-height:28px}
+footer{margin-top:22px;text-align:center;color:#8a8a8a;font-size:12px}
 </style></head><body><main>
 <div class="logo"><span class="mark"></span>onio</div>
+<p class="tag">Smarter Crop Care</p>
 <h1>Connect this module</h1><p>Choose the warehouse Wi-Fi. The module joins it and starts sending readings.</p>
 <div class="card" id="list"><div class="net muted">Scanning…</div></div>
 <form method="post" action="/save">
-<label for="ssid">Network</label><input id="ssid" name="ssid" required>
-<label for="pass">Password</label><input id="pass" name="pass" type="password">
+<label for="ssid">Network</label><input id="ssid" name="ssid" required autocomplete="off">
+<label for="pass">Password</label><input id="pass" name="pass" type="password" autocomplete="current-password">
 <details><summary>Server and device</summary>
 <label for="server">Server URL</label><input id="server" name="server" placeholder="https://your-app.vercel.app/api/ingest" value="%SERVER%">
 <label for="id">Device ID</label><input id="id" name="id" placeholder="KSH-1044" value="%ID%">
 <label for="key">Device key</label><input id="key" name="key" type="password" placeholder="Leave blank to keep">
 </details>
 <button type="submit">Save and connect</button></form>
+<footer>© 2027 Akash Shahade</footer>
 </main><script>
 fetch('/scan').then(r=>r.json()).then(d=>{const l=document.getElementById('list');l.innerHTML='';
 d.networks.sort((a,b)=>b.rssi-a.rssi).forEach(n=>{const e=document.createElement('div');e.className='net';
@@ -212,11 +255,10 @@ void startPortal() {
       return;
     }
     saveConfig(ssid, web.arg("pass"), web.arg("server"), web.arg("id"), web.arg("key"));
-    web.send(200, "text/html", "<meta name=viewport content='width=device-width'><p style='font-family:sans-serif;padding:24px'>Saved. The module is restarting and will join <b>" + ssid + "</b>. You can close this page.</p>");
+    web.send(200, "text/html", "<meta name=viewport content='width=device-width,initial-scale=1'><body style='margin:0;font:16px sans-serif;background:#f6f7f6;color:#171717'><main style='max-width:420px;margin:0 auto;padding:28px 16px'><p style='font-weight:650'>onio</p><p>Saved. The module is restarting and will join <b>" + ssid + "</b>. You can close this page.</p><p style='color:#8a8a8a;font-size:12px'>© 2027 Akash Shahade</p></main>");
     delay(1500);
     ESP.restart();
   });
-  // Captive portal: send every unknown URL to the setup page.
   web.onNotFound([]() {
     web.sendHeader("Location", "http://192.168.4.1/", true);
     web.send(302, "text/plain", "");
@@ -225,7 +267,6 @@ void startPortal() {
   Serial.printf("{\"type\":\"portal\",\"ap\":\"%s\",\"ip\":\"192.168.4.1\"}\n", apName.c_str());
 }
 
-// ---------- Serial provisioning (used by the app over USB) ----------
 void handleSerial() {
   if (!Serial.available()) return;
   String line = Serial.readStringUntil('\n');
@@ -245,6 +286,25 @@ void handleSerial() {
     Serial.println();
   } else if (cmd == "scan") {
     Serial.println(scanJson());
+  } else if (cmd == "calibrate") {
+    float sum = 0;
+    int n = 0;
+    for (int i = 0; i < 15; i++) {
+      readSensors();
+      float vOut = (h2sRaw / 4095.0f) * 3.3f * MQ_DIVIDER;
+      if (vOut > 0.05f) {
+        sum += MQ_RL * (MQ_VC - vOut) / vOut;
+        n++;
+      }
+      delay(200);
+    }
+    if (n) {
+      mqR0 = sum / n;
+      prefs.begin("onio", false);
+      prefs.putFloat("r0", mqR0);
+      prefs.end();
+    }
+    Serial.printf("{\"type\":\"calibrate\",\"ok\":%s,\"r0\":%.2f}\n", n ? "true" : "false", mqR0);
   } else if (cmd == "wifi") {
     String ssid = in["ssid"] | "";
     String pass = in["pass"] | "";
@@ -264,13 +324,21 @@ void handleSerial() {
   }
 }
 
-// ---------- Sensors ----------
 void readSensors() {
   sensors_event_t hum, temp;
   if (sht1ok && sht1.getEvent(&hum, &temp)) { t1 = temp.temperature; rh1 = hum.relative_humidity; }
   if (sht2ok && sht2.getEvent(&hum, &temp)) { t2 = temp.temperature; rh2 = hum.relative_humidity; }
 
   h2sRaw = analogRead(PIN_MQ);
+  gasBaselineBuffer[gasBufferIndex] = h2sRaw;
+  gasBufferIndex = (gasBufferIndex + 1) % BASELINE_SAMPLES;
+  if (gasBufferIndex == 0) gasBufferFilled = true;
+  updateGasBaseline();
+
+  if (millis() - bootedAt < 60000) {
+    h2s = NAN;
+    return;
+  }
   float vOut = (h2sRaw / 4095.0f) * 3.3f * MQ_DIVIDER;
   if (vOut > 0.05f) {
     float rs = MQ_RL * (MQ_VC - vOut) / vOut;
@@ -278,31 +346,91 @@ void readSensors() {
   }
 }
 
-// ---------- Local automation ----------
-void runRules() {
-  float rh = max(isnan(rh1) ? 0 : rh1, isnan(rh2) ? 0 : rh2);
-  float top = isnan(t2) ? t1 : t2;
-  float gas = isnan(h2s) ? 0 : h2s;
-  uint32_t now = millis();
-
-  if (relayAuto[0]) {
-    if (gas >= rules.fanH2sOn || rh >= rules.fanRhOn) setRelay(0, true);
-    else if (gas < rules.fanH2sOn * 0.75f && rh < rules.fanRhOff) setRelay(0, false);
-  }
-  if (relayAuto[1] && !isnan(top)) {
-    if (top >= rules.coolTempOn && rh < rules.coolRhMax) setRelay(1, true);
-    else if (top < rules.coolTempOff || rh >= rules.coolRhMax + 3) setRelay(1, false);
-  }
-  if (relayAuto[2]) {
-    if (relayOn[2] && now >= uvcUntil) { setRelay(2, false); uvcRestUntil = now + 40UL * 60 * 1000; }
-    else if (!relayOn[2] && gas >= rules.uvcH2sOn && now >= uvcRestUntil) {
-      setRelay(2, true);
-      uvcUntil = now + (uint32_t)rules.uvcCycleMin * 60 * 1000;
-    }
-  }
+void drawMark(int x, int y) {
+  display.drawCircle(x, y + 2, 8, SSD1306_WHITE);
+  display.drawLine(x, y - 8, x, y - 5, SSD1306_WHITE);
+  display.drawLine(x - 3, y + 1, x + 3, y + 4, SSD1306_WHITE);
 }
 
-// ---------- Cloud check-in ----------
+void showSplash() {
+  if (!oledOk) return;
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  drawMark(64, 18);
+  display.setTextSize(2);
+  display.setCursor(40, 32);
+  display.print("onio");
+  display.setTextSize(1);
+  display.setCursor(22, 52);
+  display.print("Smarter Crop Care");
+  display.display();
+}
+
+void printMaybe(float v, uint8_t decimals) {
+  if (isnan(v)) display.print("--");
+  else display.print(v, decimals);
+}
+
+void showReadings() {
+  if (!oledOk) return;
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.print(cfgId.length() ? cfgId : "Onio node");
+  display.setCursor(86, 0);
+  display.print(WiFi.status() == WL_CONNECTED ? "WiFi" : (apMode ? "Setup" : "----"));
+  display.drawFastHLine(0, 10, 128, SSD1306_WHITE);
+
+  display.setTextSize(2);
+  display.setCursor(0, 14);
+  printMaybe(t1, 1);
+  display.setCursor(70, 14);
+  printMaybe(rh1, 0);
+  display.setTextSize(1);
+  display.setCursor(0, 31);
+  display.print("CORE C");
+  display.setCursor(70, 31);
+  display.print("RH %");
+
+  display.setCursor(0, 42);
+  display.print("Top ");
+  printMaybe(t2, 1);
+  display.print("C  ");
+  printMaybe(rh2, 0);
+  display.print("%");
+
+  display.setCursor(0, 54);
+  if (millis() - bootedAt < 60000) display.print("H2S warming");
+  else {
+    display.print("H2S ");
+    printMaybe(h2s, 2);
+  }
+  display.setCursor(78, 54);
+  if (alarmActive) display.print("ALARM");
+  else {
+    display.print(relayOn[0] ? "F" : "-");
+    display.print(relayOn[1] ? "P" : "-");
+    display.print(relayOn[2] ? "U" : "-");
+  }
+  display.display();
+}
+
+void runRules() {
+  float temp = maxValid(t1, t2);
+  float rh = maxValid(rh1, rh2);
+  bool tempTrigger = !isnan(temp) && temp > rules.tempOn;
+  bool humidityTrigger = !isnan(rh) && rh > rules.rhOn;
+  float gasRise = gasBaseline * (1.0f + (rules.gasSpikePercent / 100.0f));
+  bool gasTrigger = gasBufferFilled && gasBaseline > 0 && h2sRaw > gasRise;
+  alarmActive = gasTrigger;
+
+  if (relayAuto[0]) setRelay(0, tempTrigger);
+  if (relayAuto[1]) setRelay(1, tempTrigger);
+  if (relayAuto[2]) setRelay(2, humidityTrigger || gasTrigger);
+  if (relayAuto[3]) setRelay(3, false);
+}
+
 void applyCommand(JsonObject cmd) {
   if (cmd.isNull()) return;
   JsonObject r = cmd["relays"];
@@ -315,14 +443,9 @@ void applyCommand(JsonObject cmd) {
   if (cmd["intervalSec"].is<int>()) intervalMs = constrain(cmd["intervalSec"].as<int>(), 5, 3600) * 1000UL;
   JsonObject ru = cmd["rules"];
   if (!ru.isNull()) {
-    rules.fanRhOn = ru["fanRhOn"] | rules.fanRhOn;
-    rules.fanRhOff = ru["fanRhOff"] | rules.fanRhOff;
-    rules.fanH2sOn = ru["fanH2sOn"] | rules.fanH2sOn;
-    rules.coolTempOn = ru["coolTempOn"] | rules.coolTempOn;
-    rules.coolTempOff = ru["coolTempOff"] | rules.coolTempOff;
-    rules.coolRhMax = ru["coolRhMax"] | rules.coolRhMax;
-    rules.uvcH2sOn = ru["uvcH2sOn"] | rules.uvcH2sOn;
-    rules.uvcCycleMin = ru["uvcCycleMin"] | rules.uvcCycleMin;
+    rules.tempOn = ru["tempOn"] | rules.tempOn;
+    rules.rhOn = ru["rhOn"] | rules.rhOn;
+    rules.gasSpikePercent = ru["gasSpikePercent"] | rules.gasSpikePercent;
   }
 }
 
@@ -346,6 +469,8 @@ void postTelemetry() {
   addReading(doc, "rh2", rh2);
   addReading(doc, "h2s", h2s);
   doc["h2s_raw"] = h2sRaw;
+  doc["gas_baseline"] = roundf(gasBaseline);
+  doc["alarm"] = alarmActive;
   for (int i = 0; i < 4; i++) {
     doc["relays"][RELAY_NAMES[i]] = relayOn[i];
     doc["auto"][RELAY_NAMES[i]] = relayAuto[i];
@@ -357,11 +482,10 @@ void postTelemetry() {
   WiFiClientSecure secure;
   WiFiClient plain;
   if (cfgServer.startsWith("https")) {
-    // TODO before production: secure.setCACert(ROOT_CA) instead of skipping certificate checks.
     secure.setInsecure();
     http.begin(secure, cfgServer);
   } else {
-    http.begin(plain, cfgServer);  // local testing on your LAN only
+    http.begin(plain, cfgServer);
   }
   http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
@@ -375,10 +499,10 @@ void postTelemetry() {
   http.end();
 }
 
-// ---------- Arduino ----------
 void setup() {
   Serial.begin(115200);
   Serial.setTimeout(50);
+  bootedAt = millis();
   pinMode(PIN_BTN, INPUT_PULLUP);
   for (int i = 0; i < 4; i++) { pinMode(RELAY_PINS[i], OUTPUT); setRelay(i, false); }
   analogReadResolution(12);
@@ -389,6 +513,17 @@ void setup() {
   sht2ok = sht2.begin(&Wire1);
   if (sht1ok) sht1.setPrecision(SHT4X_HIGH_PRECISION);
   if (sht2ok) sht2.setPrecision(SHT4X_HIGH_PRECISION);
+  oledOk = display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  showSplash();
+  delay(1800);
+
+  for (int i = 0; i < BASELINE_SAMPLES; i++) {
+    gasBaselineBuffer[i] = analogRead(PIN_MQ);
+    delay(50);
+  }
+  gasBufferFilled = true;
+  updateGasBaseline();
+  showReadings();
 
   loadConfig();
   if (!connectWifi(20000)) startPortal();
@@ -398,16 +533,14 @@ void loop() {
   if (apMode) { dns.processNextRequest(); web.handleClient(); }
   handleSerial();
 
-  // Hold BOOT for 5 s: forget Wi-Fi and restart into setup.
   if (digitalRead(PIN_BTN) == LOW) {
     if (!btnDownAt) btnDownAt = millis();
     else if (millis() - btnDownAt > 5000) { forgetWifi(); ESP.restart(); }
   } else btnDownAt = 0;
 
   uint32_t now = millis();
-  if (now - lastRead >= 2000) { lastRead = now; readSensors(); runRules(); }
+  if (now - lastRead >= 2000) { lastRead = now; readSensors(); runRules(); showReadings(); }
   if (now - lastPost >= intervalMs) { lastPost = now; postTelemetry(); }
 
-  // Wi-Fi dropped: keep relays running locally, retry quietly.
   if (!apMode && WiFi.status() != WL_CONNECTED && now % 30000 < 20) WiFi.reconnect();
 }

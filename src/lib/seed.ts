@@ -5,8 +5,8 @@ const H = 60 * MIN;
 const D = 24 * H;
 
 export const WAREHOUSE = {
-  name: "Amanora Warehouse",
-  location: "Amanora Park Town, Hadapsar, Pune",
+  name: "Demo Warehouse",
+  location: "Main store",
   storage: "Ambient, naturally ventilated",
 };
 
@@ -24,9 +24,9 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
 };
 
 export const DEFAULT_AUTOMATION: AutomationRules = {
-  fan: { rhOn: 72, rhOff: 68, h2sOn: 0.8, deltaOn: 2.5 },
-  cooling: { tempOn: 31, tempOff: 29, rhMax: 65 },
-  uvc: { h2sOn: 1.0, cycleMin: 20, maxCycles: 4 },
+  fan: { tempOn: 30 },
+  cooling: { tempOn: 30 },
+  uvc: { rhOn: 70, gasSpikePercent: 30, baselineSamples: 20 },
 };
 
 export const DEFAULT_HALLS: Hall[] = [{ id: "h1", name: "Main hall", rows: 2, cols: 4 }];
@@ -63,9 +63,9 @@ function sinceMidnight(anchor: number) {
 export function seedDevices(anchor: number): Device[] {
   const today = sinceMidnight(anchor) / MIN;
   const a2 = standardActuators(anchor).map((a): Actuator => {
-    if (a.kind === "fan") return { ...a, on: true, since: anchor - 164 * MIN, runtimeToday: Math.min(164, today), reason: "H₂S above 0.8 ppm" };
+    if (a.kind === "fan" || a.kind === "cooling") return { ...a, on: true, since: anchor - 164 * MIN, runtimeToday: Math.min(164, today), reason: "Temperature above 30 °C" };
     if (a.kind === "uvc")
-      return { ...a, on: true, since: anchor - 8 * MIN, until: anchor + 12 * MIN, cycles: 3, runtimeToday: Math.min(48, today), reason: "Odour treatment" };
+      return { ...a, on: true, since: anchor - 8 * MIN, runtimeToday: Math.min(48, today), reason: "Humidity above 70%" };
     return a;
   });
   return [
@@ -73,7 +73,7 @@ export function seedDevices(anchor: number): Device[] {
       id: "KSH-1042",
       model: "Onio Node S1",
       firmware: "1.4.2",
-      container: { name: "Container A1", variety: "Nashik red (Rabi)", loadKg: 2750, dims: { l: 5, w: 5, h: 6 }, loadedOn: anchor - 38 * D },
+      container: { name: "Container A1", variety: "Red onion (Rabi)", loadKg: 2750, dims: { l: 5, w: 5, h: 6 }, loadedOn: anchor - 38 * D },
       channels: STANDARD_CHANNELS,
       actuators: standardActuators(anchor).map((a) => (a.kind === "fan" ? { ...a, runtimeToday: Math.min(42, today) } : a)),
       network: { type: "wifi", ssid: "Onio-WH1", rssi: -58, ip: "192.168.1.42", mac: "24:6F:28:A1:4C:10" },

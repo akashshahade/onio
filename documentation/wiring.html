@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Onio wiring</title>
+  <style>
+    body { margin: 0; background: #fff; font: 15px/1.4 Segoe UI, sans-serif; color: #171717; }
+    .board { max-width: 720px; padding: 24px 18px 28px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p { margin: 0 0 16px; color: #555; }
+    .step { border: 1.5px solid #1c1c1c; border-radius: 12px; padding: 12px 14px; background: #f7fbf8; margin-bottom: 8px; }
+    .step strong { display: block; }
+    .step span { color: #444; font-size: 13px; }
+    .arrow { text-align: center; margin: -2px 0 6px; font-size: 18px; }
+    .note { margin-top: 14px; font-size: 13px; color: #444; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <h1>Onio Node S1 wiring</h1>
+    <p>5 V 2 A powers the electronics. Fan, cooling pad, and UV-C use their own supply.</p>
+
+    <div class="step"><strong>5 V 2 A adapter</strong><span>Powers ESP32, MQ-136 heater, and the relay board.</span></div>
+    <div class="arrow">↓</div>
+    <div class="step"><strong>ESP32 DevKit</strong><span>3.3 V for both SHT40 probes and the OLED. GPIO drives relay inputs only.</span></div>
+    <div class="arrow">↓</div>
+    <div class="step"><strong>SHT40 core</strong><span>3.3 V · SDA GPIO 21 · SCL GPIO 22. Add 4.7 kΩ pull-ups if the probe has none.</span></div>
+    <div class="step"><strong>SSD1306 OLED</strong><span>3.3 V · same bus as core probe · SDA 21 · SCL 22 · address 0x3C.</span></div>
+    <div class="step"><strong>SHT40 top</strong><span>3.3 V · SDA GPIO 32 · SCL GPIO 33. Separate bus because both probes are address 0x44.</span></div>
+    <div class="step"><strong>MQ-136</strong><span>5 V heater. AO → 10 kΩ → GPIO 34, with 20 kΩ from GPIO 34 to GND. Never feed AO straight into the ESP32.</span></div>
+    <div class="arrow">↓</div>
+    <div class="step"><strong>5 V 4-channel relay, active-low</strong><span>IN1 GPIO 26 fan · IN2 GPIO 27 cooling pad · IN3 GPIO 25 UV-C · IN4 GPIO 13 spare, stays off.</span></div>
+    <div class="arrow">↓</div>
+    <div class="step"><strong>Fan, cooling pad, UV-C</strong><span>Relay contacts switch each load. Power those loads from their own supply, not from the ESP32.</span></div>
+
+    <p class="note">Hold BOOT for 5 s to reopen Wi-Fi setup. © 2027 Akash Shahade</p>
+  </div>
+</body>
+</html>

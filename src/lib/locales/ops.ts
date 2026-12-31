@@ -55,7 +55,24 @@ export const ops: Locale = {
     "Sent to {n} module.": ["{n} मॉड्यूल को भेजा गया।", "{n} मॉड्यूलला पाठवले."],
     "Sent to {n} modules.": ["{n} मॉड्यूल को भेजा गया।", "{n} मॉड्यूलना पाठवले."],
     "Right now": ["अभी की स्थिति", "सध्याची स्थिती"],
-    "Turn on when humidity ≥{v}%": ["नमी ≥{v}% होने पर चालू करें", "आर्द्रता ≥{v}% झाल्यावर सुरू करा"],
+    "Turn on when temperature >{v}°C": ["तापमान >{v}°C होने पर चालू करें", "तापमान >{v}°C झाल्यावर सुरू करा"],
+    "Turn on when humidity >{v}%": ["नमी >{v}% होने पर चालू करें", "आर्द्रता >{v}% झाल्यावर सुरू करा"],
+    "or gas rises{v}% above the rolling baseline": ["या गैस बेसलाइन से{v}% ऊपर जाने पर", "किंवा वायू बेसलाइनपेक्षा{v}% वर गेल्यावर"],
+    "Fan and cooling pad switch together. They turn off when temperature is back at or below the limit.": [
+      "पंखा और कूलिंग पैड साथ चलते हैं। तापमान सीमा पर या नीचे आने पर बंद हो जाते हैं।",
+      "पंखा आणि कूलिंग पॅड एकत्र चालतात. तापमान मर्यादेवर किंवा खाली आल्यावर बंद होतात.",
+    ],
+    "Uses the warmer of the core and top probes.": [
+      "अंदर और ऊपर में से जो सेंसर गर्म हो, उसी का उपयोग होता है।",
+      "आत आणि वर यांपैकी जो सेन्सर गरम असेल तो वापरला जातो.",
+    ],
+    "Baseline is the last 20 gas readings. Wire the lid switch so the lamp never runs with the lid open.": [
+      "बेसलाइन पिछली 20 गैस रीडिंग है। ढक्कन का स्विच जोड़ें ताकि ढक्कन खुला होने पर लैंप न चले।",
+      "बेसलाइन मागील 20 वायू रीडिंग आहे. झाकण उघडे असताना दिवा चालू होऊ नये म्हणून झाकणाचा स्विच जोडा.",
+    ],
+    "Fan on temperature": ["पंखा चालू होने का तापमान", "पंखा सुरू होण्याचे तापमान"],
+    "UV-C on humidity": ["UV-C चालू होने की नमी", "UV-C सुरू होण्याची आर्द्रता"],
+    "UV-C gas spike": ["UV-C गैस वृद्धि", "UV-C वायू वाढ"],
     "or H₂S ≥{v}ppm": ["या H₂S ≥{v}ppm होने पर", "किंवा H₂S ≥{v}ppm झाल्यावर"],
     "or core is{v}°C warmer than top": ["या अंदर का तापमान ऊपर से{v}°C अधिक होने पर", "किंवा आतील तापमान वरपेक्षा{v}°C जास्त झाल्यावर"],
     "Turn off below{v}% once odour clears": [

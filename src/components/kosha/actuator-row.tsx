@@ -1,21 +1,15 @@
 "use client";
 
 import { ACTUATORS } from "@/lib/catalog";
-import { actions, useNow, useT } from "@/lib/store";
+import { actions, useT } from "@/lib/store";
 import type { Actuator } from "@/lib/types";
 import { Switch } from "@/components/ui/switch";
 import { cn, formatDuration, formatTime } from "@/lib/utils";
 
-export function ActuatorRow({ deviceId, a, maxCycles, compact }: { deviceId: string; a: Actuator; maxCycles: number; compact?: boolean }) {
+export function ActuatorRow({ deviceId, a, compact }: { deviceId: string; a: Actuator; compact?: boolean }) {
   const t = useT();
-  const now = useNow();
   const meta = ACTUATORS[a.kind];
-  const left = a.until && now ? Math.max(0, Math.ceil((a.until - now) / 60000)) : undefined;
-
-  let detail = t(a.mode === "manual" ? "Manual override" : a.reason);
-  if (a.kind === "uvc" && a.on && left !== undefined) detail = t("Cycle {n} of {max} · {left} min left", { n: a.cycles ?? 0, max: maxCycles, left });
-  else if (a.kind === "uvc" && a.mode === "auto" && !a.on && a.cycles)
-    detail = t("{reason} · {n} of {max} cycles today", { reason: t(a.reason), n: a.cycles, max: maxCycles });
+  const detail = t(a.mode === "manual" ? "Manual override" : a.reason);
 
   return (
     <div className={cn("flex flex-wrap items-center gap-3.5", compact ? "py-3" : "px-5 py-4")}>
