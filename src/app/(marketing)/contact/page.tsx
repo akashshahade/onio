@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="relative overflow-hidden bg-[#f6f5f1] px-4 py-14 md:px-8 md:py-20">
+    <main className="relative overflow-hidden bg-[#f6f6f4] px-4 py-14 md:px-8 md:py-20">
       <div className="pointer-events-none absolute inset-0 bg-landing-grid opacity-60" />
       <div className="relative mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>

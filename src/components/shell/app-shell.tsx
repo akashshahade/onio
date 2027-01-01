@@ -122,9 +122,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex h-14 items-center px-5">
+      <div className="flex h-16 items-center px-5">
         <Link href="/app" onClick={onNavigate} aria-label={t("Onio home")}>
-          <Logo tagline />
+          <Logo size="sm" tagline />
         </Link>
       </div>
 

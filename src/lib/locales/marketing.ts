@@ -63,31 +63,9 @@ export const marketing: Locale = {
     "Notes on smart storage.": ["स्मार्ट भंडारण पर नोट्स।", "स्मार्ट साठवणुकीवरील नोंदी."],
     "All posts": ["सभी लेख", "सर्व लेख"],
     "Questions stores ask first.": ["गोदाम पहले यही पूछते हैं।", "गोदामे आधी हेच विचारतात."],
-    "What does Onio watch in a container?": ["ओनियो कंटेनर में क्या देखता है?", "ओनियो कंटेनरमध्ये काय पाहते?"],
-    "Temperature at the core and the top, humidity, and odour. Those four readings sit on one container card with the recent history.": [
-      "अंदर और ऊपर का तापमान, नमी और गंध। ये चार रीडिंग एक कंटेनर कार्ड पर हाल के इतिहास के साथ रहती हैं।",
-      "आत आणि वरचे तापमान, आर्द्रता आणि वास. ही चार रीडिंग एका कंटेनर कार्डवर अलीकडच्या इतिहासासोबत राहतात.",
-    ],
-    "Do we need sensors on every container?": ["क्या हर कंटेनर पर सेंसर चाहिए?", "प्रत्येक कंटेनरवर सेन्सर हवेत का?"],
-    "Start with the stacks that hold the most valuable lots or that gave trouble last season. Each paired module becomes a live container card on the dashboard.": [
-      "उन ढेरों से शुरू करें जिनमें सबसे कीमती माल है या पिछले सीज़न में दिक्कत आई। हर जुड़ा मॉड्यूल डैशबोर्ड पर लाइव कंटेनर कार्ड बन जाता है।",
-      "ज्या ढिगाऱ्यांत सर्वात मौल्यवान माल आहे किंवा मागील हंगामात त्रास झाला, तिथून सुरुवात करा. प्रत्येक जोडलेले मॉड्यूल डॅशबोर्डवर लाइव्ह कंटेनर कार्ड बनते.",
-    ],
     "Do we need a cold room?": ["क्या कोल्ड रूम चाहिए?", "कोल्ड रूम हवा का?"],
-    "No. Onio works in ambient sheds and in cold rooms. The useful habit is the same: notice the pile that no longer matches the store.": [
-      "नहीं। ओनियो साधारण शेड और कोल्ड रूम दोनों में चलता है। आदत वही है: उस ढेर को पहचानें जो गोदाम से मेल नहीं खाता।",
-      "नाही. ओनियो साध्या शेडमध्ये आणि कोल्ड रूममध्ये चालते. सवय तीच आहे: गोदामाशी न जुळणारा ढिगारा ओळखा.",
-    ],
     "What happens if the internet drops?": ["इंटरनेट चला जाए तो क्या होता है?", "इंटरनेट गेले तर काय होते?"],
-    "Modules can keep automation running and hold readings until the connection returns. The dashboard catches up when the store is online again.": [
-      "मॉड्यूल ऑटोमेशन चलाते रह सकते हैं और कनेक्शन लौटने तक रीडिंग रख सकते हैं। गोदाम ऑनलाइन होते ही डैशबोर्ड पूरा हो जाता है।",
-      "मॉड्यूल स्वयंचलन सुरू ठेवू शकतात आणि कनेक्शन परत येईपर्यंत रीडिंग ठेवू शकतात. गोदाम ऑनलाइन झाल्यावर डॅशबोर्ड पूर्ण होतो.",
-    ],
     "Can the team use Hindi or Marathi?": ["क्या टीम हिंदी या मराठी इस्तेमाल कर सकती है?", "टीम हिंदी किंवा मराठी वापरू शकते का?"],
-    "Yes. The product is available in English, Hindi and Marathi.": [
-      "हाँ। उत्पाद अंग्रेज़ी, हिंदी और मराठी में उपलब्ध है।",
-      "होय. उत्पादन इंग्रजी, हिंदी आणि मराठीत उपलब्ध आहे.",
-    ],
     "Quiet monitoring for onion stores.": [
       "प्याज़ गोदामों के लिए शांत निगरानी।",
       "कांदा गोदामांसाठी शांत देखरेख.",
@@ -195,7 +173,6 @@ export const marketing: Locale = {
       "रात का फ़ोन केवल सड़न पर बजता है। बाकी सुबह की सूची तक रुकता है।",
       "रात्रीचा फोन फक्त सडणीसाठी वाजतो. बाकी सकाळच्या यादीपर्यंत थांबते.",
     ],
-    "Questions, answered.": ["सवाल, जवाब के साथ।", "प्रश्न, उत्तरांसह."],
     "If something is still unclear, write to us and we will reply.": [
       "अगर कुछ अभी भी साफ़ नहीं है, हमें लिखें, हम जवाब देंगे।",
       "अजून काही स्पष्ट नसेल, तर आम्हाला लिहा, आम्ही उत्तर देऊ.",
@@ -234,15 +211,6 @@ export const marketing: Locale = {
       "कांदा गोदामांची स्मार्ट देखरेख, महत्त्वाच्या कंटेनरवर सेन्सरसह.",
     ],
     "Work email": ["कार्य ईमेल", "कामाचा ईमेल"],
-    Subscribe: ["सदस्यता लें", "सदस्यता घ्या"],
-    "Storage notes for warehouse teams. No spam.": [
-      "गोदाम टीमों के लिए भंडारण नोट्स। कोई स्पैम नहीं।",
-      "गोदाम टीमांसाठी साठवणूक नोंदी. स्पॅम नाही.",
-    ],
-    "Thanks. We will write when there is a useful storage note.": [
-      "धन्यवाद। जब कोई उपयोगी भंडारण नोट होगा, हम लिखेंगे।",
-      "धन्यवाद. उपयुक्त साठवणूक नोंद असेल तेव्हा आम्ही लिहू.",
-    ],
     "Made for onion stores and the teams who walk the floor.": [
       "प्याज़ गोदामों और फ़र्श पर चलने वाली टीमों के लिए।",
       "कांदा गोदामे आणि जमिनीवर फिरणाऱ्या टीमांसाठी.",
@@ -250,123 +218,21 @@ export const marketing: Locale = {
     "Onion storage": ["प्याज़ भंडारण", "कांदा साठवणूक"],
     Hardware: ["हार्डवेयर", "हार्डवेअर"],
     "Book a demo": ["डेमो बुक करें", "डेमो बुक करा"],
-    "See the product": ["उत्पाद देखें", "उत्पादन पहा"],
     "Create account": ["खाता बनाएँ", "खाते तयार करा"],
-    "Onion storage intelligence": ["प्याज़ भंडारण इंटेलिजेंस", "कांदा साठवणूक इंटेलिजन्स"],
-    "Every stack, in view.": ["हर ढेर, नज़र में।", "प्रत्येक ढिगारा, नजरेत."],
     "The high-tech store for every onion stack.": [
       "हर प्याज़ ढेर के लिए हाई-टेक गोदाम।",
       "प्रत्येक कांदा ढिगाऱ्यासाठी हाय-टेक गोदाम.",
     ],
-    "Onio reads the core, the top, humidity and odour, then shows which container needs attention first.": [
-      "ओनियो अंदर, ऊपर, नमी और गंध पढ़ता है, फिर बताता है किस कंटेनर को पहले देखना है।",
-      "ओनियो आत, वर, आर्द्रता आणि वास वाचते, मग दाखवते कोणत्या कंटेनरकडे आधी लक्ष हवे.",
-    ],
     "Live readings": ["लाइव रीडिंग", "लाइव्ह रीडिंग"],
-    "Probe depths": ["प्रोब गहराई", "प्रोब खोली"],
-    "Night watch": ["रात की निगरानी", "रात्रीची देखरेख"],
-    "Store screen": ["गोदाम स्क्रीन", "गोदाम स्क्रीन"],
-    "The store": ["गोदाम", "गोदाम"],
-    "A modern onion warehouse, instrumented like a laboratory.": [
-      "एक आधुनिक प्याज़ गोदाम, प्रयोगशाला की तरह मापा हुआ।",
-      "आधुनिक कांदा गोदाम, प्रयोगशाळेसारखे मोजलेले.",
-    ],
-    "Each container becomes a measured stack. The dashboard keeps the night watch, and the morning starts with the pile that changed.": [
-      "हर कंटेनर मापा ढेर बनता है। डैशबोर्ड रात भर देखता है, और सुबह उसी ढेर से शुरू होती है जो बदला।",
-      "प्रत्येक कंटेनर मोजलेला ढीग बनतो. डॅशबोर्ड रात्रभर पाहतो, आणि सकाळ बदललेल्या ढिगाऱ्यापासून सुरू होते.",
-    ],
-    "On the floor": ["फ़र्श पर", "जमिनीवर"],
-    "Every container watched, tracked, and flagged.": [
-      "हर कंटेनर देखा, ट्रैक और चिह्नित।",
-      "प्रत्येक कंटेनर पाहिलेला, ट्रॅक केलेला आणि चिन्हांकित.",
-    ],
-    "Every container tracked": ["हर कंटेनर ट्रैक", "प्रत्येक कंटेनर ट्रॅक"],
-    "Each paired stack keeps its own live card, so the store is watched container by container.": [
-      "हर जुड़ा ढेर अपना लाइव कार्ड रखता है, इसलिए गोदाम कंटेनर-दर-कंटेनर देखा जाता है।",
-      "प्रत्येक जोडलेला ढीग स्वतःचे लाइव्ह कार्ड ठेवतो, म्हणून गोदाम कंटेनरनुसार पाहिले जाते.",
-    ],
-    "Anomalies flagged": ["असामान्य बदलाव चिह्नित", "असामान्य बदल चिन्हांकित"],
-    "A container that leaves the store pattern is marked, named, and kept on the floor list.": [
-      "जो कंटेनर गोदाम के पैटर्न से हटता है, उसे चिह्नित कर नाम दिया जाता है और फ़र्श सूची पर रखा जाता है।",
-      "जो कंटेनर गोदामाच्या पद्धतीपासून दूर जातो, त्याला चिन्हांकित करून नाव दिले जाते आणि जमिनीच्या यादीत ठेवले जाते.",
-    ],
-    "Email, Wi-Fi alarms, WhatsApp": ["ईमेल, Wi-Fi अलार्म, WhatsApp", "ईमेल, Wi-Fi अलार्म, WhatsApp"],
-    "The same alert can reach the team by email, WhatsApp, and the warehouse alarm path.": [
-      "वही अलर्ट टीम तक ईमेल, WhatsApp और गोदाम अलार्म से पहुँच सकता है।",
-      "तोच इशारा टीमपर्यंत ईमेल, WhatsApp आणि गोदाम अलार्मने पोहोचू शकतो.",
-    ],
-    "Download the record": ["रिकॉर्ड डाउनलोड करें", "नोंद डाउनलोड करा"],
-    "Export a day, a week, or a custom date range as a CSV when the store needs a file.": [
-      "जब गोदाम को फ़ाइल चाहिए, एक दिन, एक सप्ताह या चुनी तारीखों का CSV निकालें।",
-      "गोदामाला फाइल हवी असल्यास एक दिवस, एक आठवडा किंवा निवडलेल्या तारखांचा CSV काढा.",
-    ],
-    "Teams on one warehouse": ["एक गोदाम पर टीमें", "एका गोदामावर टीम्स"],
-    "Owners can add supervisors and floor staff so everyone sees the same containers.": [
-      "मालिक पर्यवेक्षक और फ़र्श स्टाफ़ जोड़ सकते हैं, ताकि सभी वही कंटेनर देखें।",
-      "मालक पर्यवेक्षक आणि जमिनीवरील कर्मचारी जोडू शकतात, म्हणजे सर्वांना तेच कंटेनर दिसतात.",
-    ],
-    "A quiet module for a working store.": ["कामकाजी गोदाम के लिए एक शांत मॉड्यूल।", "कामाच्या गोदामासाठी एक शांत मॉड्यूल."],
-    "It sits with the stack, reads the container through the night, and keeps the warehouse on one screen.": [
-      "यह ढेर के साथ रहता है, रात भर कंटेनर पढ़ता है, और गोदाम को एक स्क्रीन पर रखता है।",
-      "ते ढिगाऱ्यासोबत राहते, रात्रभर कंटेनर वाचते, आणि गोदाम एका स्क्रीनवर ठेवते.",
-    ],
-    "Set the module beside the stack and pair it to the warehouse.": [
-      "मॉड्यूल ढेर के पास रखें और उसे गोदाम से जोड़ें।",
-      "मॉड्यूल ढिगाऱ्याजवळ ठेवा आणि गोदामाशी जोडा.",
-    ],
-    "Closed white Onio module with the name printed on top": [
-      "ऊपर नाम छपा बंद सफ़ेद ओनियो मॉड्यूल",
-      "वर नाव छापलेले बंद पांढरे ओनियो मॉड्यूल",
-    ],
-    "White Onio module mounted beside onion crates": [
-      "प्याज़ के क्रेट के पास लगा सफ़ेद ओनियो मॉड्यूल",
-      "कांद्याच्या क्रेटजवळ बसवलेले पांढरे ओनियो मॉड्यूल",
-    ],
-    "Onion storage room with Onio modules on the racks": [
-      "रैक पर ओनियो मॉड्यूल वाला प्याज़ गोदाम",
-      "रॅकवर ओनियो मॉड्यूल असलेले कांदा गोदाम",
-    ],
-    "White Onio module linked to an onion crate by green digital traces": [
-      "हरे डिजिटल निशानों से प्याज़ क्रेट से जुड़ा सफ़ेद ओनियो मॉड्यूल",
-      "हिरव्या डिजिटल रेषांनी कांदा क्रेटशी जोडलेले पांढरे ओनियो मॉड्यूल",
-    ],
-    "Live store": ["लाइव गोदाम", "लाइव्ह गोदाम"],
-    "6 cards": ["6 कार्ड", "6 कार्ड"],
-    Stable: ["स्थिर", "स्थिर"],
     Watch: ["ध्यान दें", "लक्ष द्या"],
     Email: ["ईमेल", "ईमेल"],
-    "A3 left the store pattern": ["A3 गोदाम पैटर्न से हटा", "A3 गोदाम पद्धतीपासून हटला"],
     WhatsApp: ["WhatsApp", "WhatsApp"],
-    "Wi-Fi alarm": ["Wi-Fi अलार्म", "Wi-Fi अलार्म"],
-    "Warehouse path armed": ["गोदाम पथ तैयार", "गोदाम मार्ग तयार"],
     Container: ["कंटेनर", "कंटेनर"],
     Owner: ["मालिक", "मालक"],
     Supervisor: ["पर्यवेक्षक", "पर्यवेक्षक"],
-    "Floor staff": ["फ़र्श स्टाफ़", "जमिनीवरील कर्मचारी"],
-    "Full store": ["पूरा गोदाम", "पूर्ण गोदाम"],
-    "Floor list": ["फ़र्श सूची", "जमिनीची यादी"],
-    "Same containers": ["वही कंटेनर", "तेच कंटेनर"],
     "Monitoring for onion warehouses, with sensors on the containers that matter.": [
       "प्याज़ गोदामों की निगरानी, उन कंटेनरों पर सेंसर के साथ जो मायने रखते हैं।",
       "कांदा गोदामांचे निरीक्षण, महत्त्वाच्या कंटेनरवर सेन्सरसह.",
-    ],
-    "Each container stays on one live card, with the overnight history beside the readings.": [
-      "हर कंटेनर एक लाइव कार्ड पर रहता है, रीडिंग के साथ रात का इतिहास।",
-      "प्रत्येक कंटेनर एका लाइव्ह कार्डवर राहतो, रीडिंगसोबत रात्रीचा इतिहास.",
-    ],
-    "The flagged container is the one the team walks to first.": [
-      "चिह्नित कंटेनर वही है जहाँ टीम पहले जाती है।",
-      "चिन्हांकित कंटेनर तोच आहे जिथे टीम आधी जाते.",
-    ],
-    "How does the team get notified?": ["टीम को सूचना कैसे मिलती है?", "टीमला सूचना कशी मिळते?"],
-    "An anomaly is flagged on the container card. The same alert can go out by email, WhatsApp, and the warehouse alarm path you set for the store.": [
-      "कंटेनर कार्ड पर असामान्य बदलाव चिह्नित होता है। वही अलर्ट ईमेल, WhatsApp और गोदाम के लिए तय अलार्म से जा सकता है।",
-      "कंटेनर कार्डवर असामान्य बदल चिन्हांकित होतो. तोच इशारा ईमेल, WhatsApp आणि गोदामासाठी ठरवलेल्या अलार्मने जाऊ शकतो.",
-    ],
-    "Can we download readings and add the team?": ["क्या हम रीडिंग डाउनलोड कर सकते हैं और टीम जोड़ सकते हैं?", "आम्ही रीडिंग डाउनलोड करू शकतो आणि टीम जोडू शकतो का?"],
-    "Yes. Store history can be downloaded, and owners can create a team so supervisors and floor staff see the same warehouse.": [
-      "हाँ। गोदाम इतिहास डाउनलोड हो सकता है, और मालिक टीम बना सकते हैं ताकि पर्यवेक्षक और फ़र्श स्टाफ़ वही गोदाम देखें।",
-      "होय. गोदाम इतिहास डाउनलोड होऊ शकतो, आणि मालक टीम तयार करू शकतात म्हणजे पर्यवेक्षक आणि जमिनीवरील कर्मचारी तेच गोदाम पाहतात.",
     ],
     Name: ["नाम", "नाव"],
     Warehouse: ["गोदाम", "गोदाम"],
@@ -382,6 +248,330 @@ export const marketing: Locale = {
     "We reply from the same address, usually within a working day.": [
       "हम उसी पते से जवाब देते हैं, आमतौर पर एक कार्य दिवस में।",
       "आम्ही त्याच पत्त्यावरून उत्तर देतो, साधारण एका कामाच्या दिवसात.",
+    ],
+    "between readings sent to the app": [
+      "ऐप को भेजी गई रीडिंग के बीच",
+      "अ‍ॅपला पाठवलेल्या रीडिंगमधील वेळ",
+    ],
+    "probes per stack: core and top": [
+      "प्रोब हर ढेर में: अंदर और ऊपर",
+      "प्रोब प्रत्येक ढिगाऱ्यात: आत आणि वर",
+    ],
+    "signals: temperature, humidity, spoilage gas": [
+      "संकेत: तापमान, नमी, सड़न की गैस",
+      "संकेत: तापमान, आर्द्रता, सडीचा वायू",
+    ],
+    "outputs for fans, cooling and UV-C": [
+      "आउटपुट: पंखे, कूलिंग और UV-C के लिए",
+      "आउटपुट: पंखे, कूलिंग आणि UV-C साठी",
+    ],
+    "Core temperature": [
+      "अंदर का तापमान",
+      "आतील तापमान",
+    ],
+    "A warm core usually means rot or a blocked air path. Onio reads the core and the top, so you can see the gap between them.": [
+      "अंदर की गर्मी का मतलब अक्सर सड़न या हवा का रुका रास्ता होता है। ओनियो अंदर और ऊपर दोनों पढ़ता है, ताकि आप दोनों का फ़र्क देख सकें।",
+      "आतील उष्णता म्हणजे बहुधा सड किंवा अडलेला हवेचा मार्ग. ओनियो आत आणि वर दोन्ही वाचते, म्हणजे तुम्हाला दोन्हीतील फरक दिसतो.",
+    ],
+    "Above 30 °C": [
+      "30 °C से ऊपर",
+      "30 °C च्या वर",
+    ],
+    "Too humid invites sprouting and mould. Too dry and the onions lose weight you could have sold.": [
+      "ज़्यादा नमी से अंकुर और फफूंद आते हैं। ज़्यादा सूखा हो तो प्याज़ का बिकने लायक वज़न घटता है।",
+      "जास्त आर्द्रतेने कोंब आणि बुरशी येते. फार कोरडे असल्यास विकता येणारे वजन कमी होते.",
+    ],
+    "Above 70%": [
+      "70% से ऊपर",
+      "70% च्या वर",
+    ],
+    "Spoilage gas": [
+      "सड़न की गैस",
+      "सडीचा वायू",
+    ],
+    "Rotting onions give off hydrogen sulphide. Each module learns the normal level for its own stack and watches for a rise.": [
+      "सड़ते प्याज़ हाइड्रोजन सल्फाइड छोड़ते हैं। हर मॉड्यूल अपने ढेर का सामान्य स्तर सीखता है और बढ़त पर नज़र रखता है।",
+      "सडणारे कांदे हायड्रोजन सल्फाइड सोडतात. प्रत्येक मॉड्यूल आपल्या ढिगाऱ्याची सामान्य पातळी शिकते आणि वाढीवर लक्ष ठेवते.",
+    ],
+    "30% over normal": [
+      "सामान्य से 30% ऊपर",
+      "सामान्यपेक्षा 30% वर",
+    ],
+    "See what changed": [
+      "देखें क्या बदला",
+      "काय बदलले ते पहा",
+    ],
+    "Each container has one card with its live readings. The ones that need attention are marked.": [
+      "हर कंटेनर का एक कार्ड है जिस पर लाइव रीडिंग रहती हैं। जिन्हें ध्यान चाहिए, वे चिह्नित होते हैं।",
+      "प्रत्येक कंटेनरचे लाइव्ह रीडिंग असलेले एक कार्ड आहे. ज्यांना लक्ष हवे, ते चिन्हांकित असतात.",
+    ],
+    "Know what to check": [
+      "जानें क्या जाँचना है",
+      "काय तपासायचे ते जाणा",
+    ],
+    "Every alert names the container, the reading that moved and the first thing to look at.": [
+      "हर अलर्ट कंटेनर, बदली हुई रीडिंग और सबसे पहले देखने की चीज़ बताता है।",
+      "प्रत्येक इशारा कंटेनर, बदललेले रीडिंग आणि आधी काय पाहायचे ते सांगतो.",
+    ],
+    "Keep the record": [
+      "रिकॉर्ड रखें",
+      "नोंद ठेवा",
+    ],
+    "Export a day, a week or your own date range as a CSV file.": [
+      "एक दिन, एक सप्ताह या अपनी चुनी तारीखों का CSV निकालें।",
+      "एक दिवस, एक आठवडा किंवा तुम्ही निवडलेल्या तारखांचा CSV काढा.",
+    ],
+    "Temperature and humidity": [
+      "तापमान और नमी",
+      "तापमान आणि आर्द्रता",
+    ],
+    "2 × SHT40 probes, core and top": [
+      "2 × SHT40 प्रोब, अंदर और ऊपर",
+      "2 × SHT40 प्रोब, आत आणि वर",
+    ],
+    "MQ-136 hydrogen sulphide sensor": [
+      "MQ-136 हाइड्रोजन सल्फाइड सेंसर",
+      "MQ-136 हायड्रोजन सल्फाइड सेन्सर",
+    ],
+    "Outputs": [
+      "आउटपुट",
+      "आउटपुट",
+    ],
+    "4 relays: fan, cooling, UV-C, spare": [
+      "4 रिले: पंखा, कूलिंग, UV-C, अतिरिक्त",
+      "4 रिले: पंखा, कूलिंग, UV-C, अतिरिक्त",
+    ],
+    "Display": [
+      "डिस्प्ले",
+      "डिस्प्ले",
+    ],
+    "0.96-inch OLED": [
+      "0.96 इंच OLED",
+      "0.96 इंच OLED",
+    ],
+    "Connection": [
+      "कनेक्शन",
+      "कनेक्शन",
+    ],
+    "Wi-Fi, set up from a phone": [
+      "Wi-Fi, फ़ोन से सेटअप",
+      "Wi-Fi, फोनवरून सेटअप",
+    ],
+    "Power": [
+      "बिजली",
+      "वीज",
+    ],
+    "5 V, 2 A adapter": [
+      "5 V, 2 A अडैप्टर",
+      "5 V, 2 A अ‍ॅडॉप्टर",
+    ],
+    "Core passes 30 °C": [
+      "अंदर का तापमान 30 °C पार करे",
+      "आतील तापमान 30 °C ओलांडते",
+    ],
+    "Fan and cooling switch on": [
+      "पंखा और कूलिंग चालू होते हैं",
+      "पंखा आणि कूलिंग सुरू होतात",
+    ],
+    "Humidity passes 70%": [
+      "नमी 70% पार करे",
+      "आर्द्रता 70% ओलांडते",
+    ],
+    "UV-C lamp switches on": [
+      "UV-C लैंप चालू होता है",
+      "UV-C दिवा सुरू होतो",
+    ],
+    "Gas rises 30% over normal": [
+      "गैस सामान्य से 30% बढ़े",
+      "वायू सामान्यपेक्षा 30% वाढतो",
+    ],
+    "UV-C switches on and the display shows an alarm": [
+      "UV-C चालू होता है और डिस्प्ले पर अलार्म दिखता है",
+      "UV-C सुरू होतो आणि डिस्प्लेवर अलार्म दिसतो",
+    ],
+    "Mount the module": [
+      "मॉड्यूल लगाएँ",
+      "मॉड्यूल बसवा",
+    ],
+    "Fix it to the crate or rack. Place one probe in the centre of the stack and one near the top.": [
+      "इसे क्रेट या रैक पर लगाएँ। एक प्रोब ढेर के बीच में और एक ऊपर के पास रखें।",
+      "ते क्रेट किंवा रॅकवर बसवा. एक प्रोब ढिगाऱ्याच्या मध्यभागी आणि एक वरच्या बाजूला ठेवा.",
+    ],
+    "Connect it from your phone": [
+      "फ़ोन से जोड़ें",
+      "फोनवरून जोडा",
+    ],
+    "Plug it in, join the module’s own hotspot and choose your Wi-Fi network.": [
+      "इसे बिजली से जोड़ें, मॉड्यूल के हॉटस्पॉट से जुड़ें और अपना Wi-Fi चुनें।",
+      "ते विजेला जोडा, मॉड्यूलच्या हॉटस्पॉटला जोडा आणि तुमचे Wi-Fi निवडा.",
+    ],
+    "Start the morning with the container Onio has marked, and leave the healthy ones closed.": [
+      "सुबह उस कंटेनर से शुरू करें जिसे ओनियो ने चिह्नित किया है, और ठीक कंटेनर बंद रहने दें।",
+      "सकाळची सुरुवात ओनियोने चिन्हांकित केलेल्या कंटेनरपासून करा, आणि चांगले कंटेनर बंद राहू द्या.",
+    ],
+    "Open the right stack": [
+      "सही ढेर खोलें",
+      "योग्य ढीग उघडा",
+    ],
+    "Catch onion rot before it spreads.": [
+      "प्याज़ की सड़न फैलने से पहले पकड़ें।",
+      "कांद्याची सड पसरण्याआधी ओळखा.",
+    ],
+    "Onio is a sensor module and app for onion stores. It measures the inside of every stack, day and night, and shows your team which one to open first.": [
+      "ओनियो प्याज़ गोदामों के लिए सेंसर मॉड्यूल और ऐप है। यह दिन-रात हर ढेर के अंदर मापता है और टीम को बताता है कि पहले कौन सा खोलना है।",
+      "ओनियो हे कांदा गोदामांसाठी सेन्सर मॉड्यूल आणि अ‍ॅप आहे. ते दिवसरात्र प्रत्येक ढिगाऱ्याच्या आत मोजते आणि टीमला आधी कोणता उघडायचा ते दाखवते.",
+    ],
+    "An Onio module mounted on a crate of red onions": [
+      "लाल प्याज़ के क्रेट पर लगा ओनियो मॉड्यूल",
+      "लाल कांद्याच्या क्रेटवर बसवलेले ओनियो मॉड्यूल",
+    ],
+    "A stack spoils from the inside.": [
+      "ढेर अंदर से सड़ता है।",
+      "ढीग आतून सडतो.",
+    ],
+    "By the time the smell reaches the aisle, the onions around the first bad one are already soft. Onio watches three signs inside the stack, around the clock.": [
+      "गंध गलियारे तक पहुँचने तक पहले ख़राब प्याज़ के आसपास वाले भी नरम हो चुके होते हैं। ओनियो ढेर के अंदर के तीन संकेतों पर चौबीसों घंटे नज़र रखता है।",
+      "वास गल्लीत येईपर्यंत पहिल्या खराब कांद्याजवळचे कांदेही मऊ झालेले असतात. ओनियो ढिगाऱ्याच्या आतील तीन संकेतांवर चोवीस तास लक्ष ठेवते.",
+    ],
+    "Flagged at": [
+      "चिह्नित होने की सीमा",
+      "चिन्हांकित होण्याची मर्यादा",
+    ],
+    "These are the limits built into the module.": [
+      "ये सीमाएँ मॉड्यूल में पहले से तय हैं।",
+      "या मर्यादा मॉड्यूलमध्ये आधीच ठरवलेल्या आहेत.",
+    ],
+    "The whole store on one screen.": [
+      "पूरा गोदाम एक स्क्रीन पर।",
+      "संपूर्ण गोदाम एका स्क्रीनवर.",
+    ],
+    "Open the app on a phone or a computer, in English, Hindi or Marathi.": [
+      "ऐप फ़ोन या कंप्यूटर पर खोलें, अंग्रेज़ी, हिंदी या मराठी में।",
+      "अ‍ॅप फोनवर किंवा संगणकावर उघडा, इंग्रजी, हिंदी किंवा मराठीत.",
+    ],
+    "Onio app overview with two containers, one marked for attention": [
+      "ओनियो ऐप का ओवरव्यू, दो कंटेनर, एक पर ध्यान का निशान",
+      "ओनियो अ‍ॅपचा आढावा, दोन कंटेनर, एकावर लक्ष देण्याची खूण",
+    ],
+    "The Onio app, showing our demo warehouse.": [
+      "ओनियो ऐप, हमारे डेमो गोदाम के साथ।",
+      "ओनियो अ‍ॅप, आमच्या डेमो गोदामासह.",
+    ],
+    "One module for each stack.": [
+      "हर ढेर के लिए एक मॉड्यूल।",
+      "प्रत्येक ढिगाऱ्यासाठी एक मॉड्यूल.",
+    ],
+    "It mounts on the crate, reads the stack and shows the numbers on its own display. Anyone on the floor can check it without opening the app.": [
+      "यह क्रेट पर लगता है, ढेर को पढ़ता है और अपने डिस्प्ले पर रीडिंग दिखाता है। गोदाम में कोई भी ऐप खोले बिना इसे देख सकता है।",
+      "ते क्रेटवर बसते, ढीग वाचते आणि स्वतःच्या डिस्प्लेवर रीडिंग दाखवते. गोदामातील कोणीही अ‍ॅप न उघडता ते पाहू शकतो.",
+    ],
+    "The Onio module, a pale enclosure with a small display on its sloped front": [
+      "ओनियो मॉड्यूल, हल्के रंग का बॉक्स, ढलान वाले सामने पर छोटा डिस्प्ले",
+      "ओनियो मॉड्यूल, फिकट रंगाचे आवरण, उतरत्या पुढच्या बाजूवर छोटा डिस्प्ले",
+    ],
+    "The module opened up: lid and display, circuit board with gas sensor and relays, and base": [
+      "खुला मॉड्यूल: ढक्कन और डिस्प्ले, गैस सेंसर और रिले वाला सर्किट बोर्ड, और आधार",
+      "उघडलेले मॉड्यूल: झाकण आणि डिस्प्ले, गॅस सेन्सर व रिले असलेला सर्किट बोर्ड, आणि तळ",
+    ],
+    "What’s inside": [
+      "अंदर क्या है",
+      "आत काय आहे",
+    ],
+    "Close view of the module display showing core temperature and humidity": [
+      "मॉड्यूल डिस्प्ले का पास से दृश्य, अंदर का तापमान और नमी",
+      "मॉड्यूल डिस्प्लेचे जवळून दृश्य, आतील तापमान आणि आर्द्रता",
+    ],
+    "An Onio module beside four red onions, with full crates behind": [
+      "चार लाल प्याज़ के पास ओनियो मॉड्यूल, पीछे भरे क्रेट",
+      "चार लाल कांद्यांजवळ ओनियो मॉड्यूल, मागे भरलेले क्रेट",
+    ],
+    "A store aisle with an Onio module on every stack of onions": [
+      "गोदाम का गलियारा, प्याज़ के हर ढेर पर ओनियो मॉड्यूल",
+      "गोदामाची गल्ली, कांद्याच्या प्रत्येक ढिगाऱ्यावर ओनियो मॉड्यूल",
+    ],
+    "It acts while the store is closed.": [
+      "गोदाम बंद हो तब भी यह काम करता है।",
+      "गोदाम बंद असतानाही ते काम करते.",
+    ],
+    "Connect your fans and cooling to the module. When a reading passes its limit, the module switches them on. The rules run on the module, so they keep working when the Wi-Fi is down.": [
+      "अपने पंखे और कूलिंग मॉड्यूल से जोड़ें। रीडिंग सीमा पार करते ही मॉड्यूल उन्हें चालू करता है। नियम मॉड्यूल पर ही चलते हैं, इसलिए Wi-Fi बंद होने पर भी काम करते रहते हैं।",
+      "तुमचे पंखे आणि कूलिंग मॉड्यूलला जोडा. रीडिंगने मर्यादा ओलांडताच मॉड्यूल ते सुरू करते. नियम मॉड्यूलवरच चालतात, म्हणून Wi-Fi बंद असतानाही काम सुरू राहते.",
+    ],
+    "Running in three steps.": [
+      "तीन चरणों में चालू।",
+      "तीन पायऱ्यांत सुरू.",
+    ],
+    "Questions": [
+      "सवाल",
+      "प्रश्न",
+    ],
+    "Ask us anything else at": [
+      "और कुछ पूछना हो तो लिखें:",
+      "आणखी काही विचारायचे असल्यास लिहा:",
+    ],
+    "See it on your own onions.": [
+      "इसे अपने प्याज़ पर देखें।",
+      "ते तुमच्या कांद्यावर पहा.",
+    ],
+    "Tell us how you store and how many stacks you have. We’ll show you the module and the app.": [
+      "बताएँ कि आप कैसे भंडारण करते हैं और कितने ढेर हैं। हम आपको मॉड्यूल और ऐप दिखाएँगे।",
+      "तुम्ही कशी साठवणूक करता आणि किती ढीग आहेत ते सांगा. आम्ही तुम्हाला मॉड्यूल आणि अ‍ॅप दाखवू.",
+    ],
+    "An Onio module and three red onions in low light": [
+      "कम रोशनी में ओनियो मॉड्यूल और तीन लाल प्याज़",
+      "मंद प्रकाशात ओनियो मॉड्यूल आणि तीन लाल कांदे",
+    ],
+    "What does Onio measure?": [
+      "ओनियो क्या मापता है?",
+      "ओनियो काय मोजते?",
+    ],
+    "Temperature and humidity at the core and the top of the stack, and hydrogen sulphide, a gas that rotting onions give off.": [
+      "ढेर के अंदर और ऊपर का तापमान और नमी, और हाइड्रोजन सल्फाइड, जो सड़ते प्याज़ छोड़ते हैं।",
+      "ढिगाऱ्याच्या आतील आणि वरचे तापमान व आर्द्रता, आणि सडणारे कांदे सोडतात तो हायड्रोजन सल्फाइड वायू.",
+    ],
+    "Do we need a module on every stack?": [
+      "क्या हर ढेर पर मॉड्यूल चाहिए?",
+      "प्रत्येक ढिगाऱ्यावर मॉड्यूल हवे का?",
+    ],
+    "Start with the stacks that hold your most valuable lots, or the ones that gave trouble last season. You can add more modules at any time.": [
+      "उन ढेरों से शुरू करें जिनमें सबसे कीमती माल है या जिनमें पिछले सीज़न दिक्कत आई। आप कभी भी और मॉड्यूल जोड़ सकते हैं।",
+      "सर्वात मौल्यवान माल असलेल्या किंवा मागील हंगामात त्रास दिलेल्या ढिगाऱ्यांपासून सुरुवात करा. तुम्ही कधीही आणखी मॉड्यूल जोडू शकता.",
+    ],
+    "No. Onio works in naturally ventilated sheds and in cold rooms. You set the alert limits in the app to match the store.": [
+      "नहीं। ओनियो प्राकृतिक हवा वाले शेड और कोल्ड रूम दोनों में चलता है। अलर्ट की सीमाएँ आप ऐप में अपने गोदाम के हिसाब से तय करते हैं।",
+      "नाही. ओनियो नैसर्गिक वायुवीजन असलेल्या शेडमध्ये आणि कोल्ड रूममध्ये चालते. इशाऱ्यांच्या मर्यादा तुम्ही अ‍ॅपमध्ये गोदामानुसार ठरवता.",
+    ],
+    "What does a module need to run?": [
+      "मॉड्यूल चलाने के लिए क्या चाहिए?",
+      "मॉड्यूल चालवण्यासाठी काय लागते?",
+    ],
+    "A power socket and Wi-Fi. It runs on a 5 V, 2 A adapter, and you connect it from a phone.": [
+      "बिजली का सॉकेट और Wi-Fi। यह 5 V, 2 A अडैप्टर पर चलता है, और आप इसे फ़ोन से जोड़ते हैं।",
+      "विजेचा सॉकेट आणि Wi-Fi. ते 5 V, 2 A अ‍ॅडॉप्टरवर चालते, आणि तुम्ही ते फोनवरून जोडता.",
+    ],
+    "The module keeps reading its sensors and running your fan, cooling and UV-C rules. The app shows it as offline until the connection returns, then live readings continue.": [
+      "मॉड्यूल सेंसर पढ़ता रहता है और पंखे, कूलिंग व UV-C के नियम चलाता रहता है। कनेक्शन लौटने तक ऐप उसे ऑफ़लाइन दिखाता है, फिर लाइव रीडिंग जारी रहती हैं।",
+      "मॉड्यूल सेन्सर वाचत राहते आणि पंखा, कूलिंग व UV-C चे नियम चालवत राहते. कनेक्शन परत येईपर्यंत अ‍ॅप ते ऑफलाइन दाखवते, मग लाइव्ह रीडिंग सुरू राहतात.",
+    ],
+    "How do we find out something is wrong?": [
+      "कुछ गड़बड़ है, यह हमें कैसे पता चलेगा?",
+      "काही बिघडले आहे हे आम्हाला कसे कळेल?",
+    ],
+    "The app marks the container and lists the alert with the reading that moved and what to check. For a gas rise, the module’s own display shows an alarm too.": [
+      "ऐप कंटेनर को चिह्नित करता है और अलर्ट में बदली रीडिंग और जाँचने की बात बताता है। गैस बढ़ने पर मॉड्यूल का डिस्प्ले भी अलार्म दिखाता है।",
+      "अ‍ॅप कंटेनर चिन्हांकित करते आणि इशाऱ्यात बदललेले रीडिंग व काय तपासायचे ते दाखवते. वायू वाढल्यास मॉड्यूलचा डिस्प्लेही अलार्म दाखवतो.",
+    ],
+    "Can we download the readings?": [
+      "क्या हम रीडिंग डाउनलोड कर सकते हैं?",
+      "आम्ही रीडिंग डाउनलोड करू शकतो का?",
+    ],
+    "Yes. Export a day, a week or your own date range as a CSV file.": [
+      "हाँ। एक दिन, एक सप्ताह या अपनी चुनी तारीखों का CSV निकालें।",
+      "होय. एक दिवस, एक आठवडा किंवा तुम्ही निवडलेल्या तारखांचा CSV काढा.",
+    ],
+    "Yes. The app is available in English, Hindi and Marathi.": [
+      "हाँ। ऐप अंग्रेज़ी, हिंदी और मराठी में उपलब्ध है।",
+      "होय. अ‍ॅप इंग्रजी, हिंदी आणि मराठीत उपलब्ध आहे.",
     ],
   },
 };

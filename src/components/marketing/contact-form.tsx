@@ -26,14 +26,14 @@ export function ContactForm() {
   }
 
   return (
-    <form className="rounded-[28px] border border-[#e4e0d6] bg-white p-6 md:p-8" onSubmit={onSubmit}>
+    <form className="rounded-[28px] border border-[#e2e2dd] bg-white p-6 md:p-8" onSubmit={onSubmit}>
       <div className="grid gap-4">
         <label className="grid gap-1.5 text-[13px] font-medium">
           {t("Name")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-11 rounded-2xl border border-[#e4e0d6] bg-[#f6f5f1] px-4 text-[14px] outline-none focus:border-[#141414]"
+            className="h-11 rounded-2xl border border-[#e2e2dd] bg-[#f6f6f4] px-4 text-[14px] outline-none focus:border-[#141414]"
           />
         </label>
         <label className="grid gap-1.5 text-[13px] font-medium">
@@ -42,7 +42,7 @@ export function ContactForm() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-11 rounded-2xl border border-[#e4e0d6] bg-[#f6f5f1] px-4 text-[14px] outline-none focus:border-[#141414]"
+            className="h-11 rounded-2xl border border-[#e2e2dd] bg-[#f6f6f4] px-4 text-[14px] outline-none focus:border-[#141414]"
           />
         </label>
         <label className="grid gap-1.5 text-[13px] font-medium">
@@ -50,7 +50,7 @@ export function ContactForm() {
           <input
             value={warehouse}
             onChange={(e) => setWarehouse(e.target.value)}
-            className="h-11 rounded-2xl border border-[#e4e0d6] bg-[#f6f5f1] px-4 text-[14px] outline-none focus:border-[#141414]"
+            className="h-11 rounded-2xl border border-[#e2e2dd] bg-[#f6f6f4] px-4 text-[14px] outline-none focus:border-[#141414]"
           />
         </label>
         <label className="grid gap-1.5 text-[13px] font-medium">
@@ -59,7 +59,7 @@ export function ContactForm() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={5}
-            className="rounded-2xl border border-[#e4e0d6] bg-[#f6f5f1] px-4 py-3 text-[14px] outline-none focus:border-[#141414]"
+            className="rounded-2xl border border-[#e2e2dd] bg-[#f6f6f4] px-4 py-3 text-[14px] outline-none focus:border-[#141414]"
           />
         </label>
       </div>

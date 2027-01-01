@@ -2,211 +2,81 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowUpRight, Bell, Download, Flag, Users, Wifi } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { FAQS } from "@/content/faq";
 import { accountFromUser } from "@/lib/account";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { useT } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
-const STATS = [
-  { value: "4", label: "Live readings" },
-  { value: "2", label: "Probe depths" },
-  { value: "24h", label: "Night watch" },
-  { value: "1", label: "Store screen" },
+/* Every figure on this page comes from the module firmware or the app. Update them together. */
+
+const FACTS = [
+  { value: "15 s", label: "between readings sent to the app" },
+  { value: "2", label: "probes per stack: core and top" },
+  { value: "3", label: "signals: temperature, humidity, spoilage gas" },
+  { value: "4", label: "outputs for fans, cooling and UV-C" },
 ] as const;
 
-const HOW = [
+const SIGNALS = [
   {
-    n: "01",
-    title: "Place the module",
-    body: "Set the module beside the stack and pair it to the warehouse.",
-    image: "/landing/how-place-v6.jpg",
+    name: "Core temperature",
+    why: "A warm core usually means rot or a blocked air path. Onio reads the core and the top, so you can see the gap between them.",
+    limit: "Above 30 °C",
   },
   {
-    n: "02",
-    title: "Watch the store",
-    body: "Each container stays on one live card, with the overnight history beside the readings.",
-    image: "/landing/how-watch-v3.jpg",
+    name: "Humidity",
+    why: "Too humid invites sprouting and mould. Too dry and the onions lose weight you could have sold.",
+    limit: "Above 70%",
   },
   {
-    n: "03",
-    title: "Open the right stack",
-    body: "The flagged container is the one the team walks to first.",
-    image: "/landing/how-act-v3.jpg",
+    name: "Spoilage gas",
+    why: "Rotting onions give off hydrogen sulphide. Each module learns the normal level for its own stack and watches for a rise.",
+    limit: "30% over normal",
   },
 ] as const;
 
-const CONDITION_BARS = [
-  "#e24b3b",
-  "#e86a32",
-  "#ef8a2c",
-  "#f0a43a",
-  "#e8b84a",
-  "#d4c45a",
-  "#b8c85a",
-  "#8fbf52",
-  "#5eae4a",
-  "#2f9a45",
-  "#24b47e",
-  "#118452",
+const SCREEN_POINTS = [
+  { title: "See what changed", body: "Each container has one card with its live readings. The ones that need attention are marked." },
+  { title: "Know what to check", body: "Every alert names the container, the reading that moved and the first thing to look at." },
+  { title: "Keep the record", body: "Export a day, a week or your own date range as a CSV file." },
 ] as const;
 
-const QUALITY_BARS = Array.from({ length: 42 }, (_, i) => {
-  const t = i / 41;
-  if (t < 0.28) return "#e24b3b";
-  if (t < 0.48) return "#ef8a2c";
-  if (t < 0.68) return "#e0c14a";
-  if (t < 0.84) return "#3ecf8e";
-  return "#118452";
-});
-
-const CONTAINERS = [
-  { id: "A1", state: "Stable" },
-  { id: "A2", state: "Stable" },
-  { id: "A3", state: "Watch" },
-  { id: "B1", state: "Stable" },
-  { id: "B2", state: "Stable" },
-  { id: "B3", state: "Stable" },
+const SPECS = [
+  { name: "Temperature and humidity", value: "2 × SHT40 probes, core and top" },
+  { name: "Spoilage gas", value: "MQ-136 hydrogen sulphide sensor" },
+  { name: "Outputs", value: "4 relays: fan, cooling, UV-C, spare" },
+  { name: "Display", value: "0.96-inch OLED" },
+  { name: "Connection", value: "Wi-Fi, set up from a phone" },
+  { name: "Power", value: "5 V, 2 A adapter" },
 ] as const;
 
-function SectionReveal({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.98", "start 0.52"] });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [110, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.08, 1]);
-  const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.92, 1]);
+const RULES = [
+  { when: "Core passes 30 °C", then: "Fan and cooling switch on" },
+  { when: "Humidity passes 70%", then: "UV-C lamp switches on" },
+  { when: "Gas rises 30% over normal", then: "UV-C switches on and the display shows an alarm" },
+] as const;
 
-  return (
-    <motion.div ref={ref} className={className} style={{ y, opacity, scale }}>
-      {children}
-    </motion.div>
-  );
+const STEPS = [
+  { title: "Mount the module", body: "Fix it to the crate or rack. Place one probe in the centre of the stack and one near the top." },
+  { title: "Connect it from your phone", body: "Plug it in, join the module’s own hotspot and choose your Wi-Fi network." },
+  { title: "Open the right stack", body: "Start the morning with the container Onio has marked, and leave the healthy ones closed." },
+] as const;
+
+const WRAP = "mx-auto max-w-[1180px] px-4 md:px-8";
+const H2 = "text-[32px] leading-[1.08] font-medium tracking-[-0.03em] text-balance md:text-[52px]";
+const LEAD = "text-[16px] leading-relaxed text-[#575754] md:text-[18px]";
+
+/** Eases in with the scroll in CSS alone, so the content is always there without it. */
+function Reveal({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("reveal", className)}>{children}</div>;
 }
-
-function Reveal({
-  children,
-  className,
-  delay = 0,
-  from = "up",
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-  from?: "up" | "left" | "right" | "scale";
-}) {
-  const reduce = useReducedMotion();
-  const offset =
-    from === "left"
-      ? { x: -72, y: 24, scale: 0.96 }
-      : from === "right"
-        ? { x: 72, y: 24, scale: 0.96 }
-        : from === "scale"
-          ? { x: 0, y: 36, scale: 0.88 }
-          : { x: 0, y: 72, scale: 0.96 };
-
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, ...offset }}
-      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function HeroPhoto({ alt }: { alt: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const radius = useTransform(scrollYProgress, [0.15, 0.85], reduce ? [24, 24] : [24, 40]);
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 48]);
-
-  return (
-    <motion.div ref={ref} className="relative aspect-[4/5] min-h-[240px] overflow-hidden sm:aspect-[16/10] md:aspect-[16/9] md:min-h-[280px]" style={{ borderRadius: radius }}>
-      <motion.div className="absolute inset-0" style={{ y }}>
-        <Image
-          src="/landing/hero-warehouse-v2.jpg"
-          alt={alt}
-          fill
-          preload
-          quality={90}
-          sizes="(max-width: 768px) 100vw, 1180px"
-          className="object-cover"
-        />
-      </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-    </motion.div>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  max,
-  min,
-}: {
-  label: string;
-  value: string;
-  max: string;
-  min: string;
-}) {
-  const t = useT();
-  return (
-    <div>
-      <p className="text-[11px] text-[#8a877e]">{t(label)}</p>
-      <div className="mt-1 flex items-end justify-between gap-2">
-        <p className="text-[24px] leading-none font-semibold tracking-[-0.05em] tabular md:text-[32px]">{value}</p>
-        <div className="pb-0.5 text-right text-[10px] leading-tight text-[#8a877e]">
-          <p>
-            {t("Max")} {max}
-          </p>
-          <p>
-            {t("Min")} {min}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ContainerGrid() {
-  const t = useT();
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {CONTAINERS.map((item) => (
-        <div
-          key={item.id}
-          className={`rounded-2xl px-3 py-3 ${item.state === "Watch" ? "bg-primary text-[#141414]" : "bg-white/8 text-white"}`}
-        >
-          <p className="text-[13px] font-semibold tracking-[-0.03em]">{item.id}</p>
-          <p className={`mt-1 text-[11px] ${item.state === "Watch" ? "text-[#141414]/70" : "text-white/55"}`}>{t(item.state)}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function Landing() {
   const t = useT();
-  const reduce = useReducedMotion();
   const [appHref, setAppHref] = useState<string | null>(null);
-  const productRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: productProgress } = useScroll({ target: productRef, offset: ["start end", "start 0.2"] });
-  const productY = useTransform(productProgress, [0, 1], reduce ? [0, 0] : [88, 0]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -216,508 +86,243 @@ export function Landing() {
     });
   }, []);
 
-  const primaryHref = appHref ?? "/signup";
-  const primaryLabel = appHref ? t("Open warehouse") : t("Create account");
+  const accountHref = appHref ?? "/signup";
+  const accountLabel = appHref ? t("Open warehouse") : t("Create account");
 
   return (
-    <main className="overflow-x-clip bg-[#f6f5f1] text-[#141414]">
-      <section className="relative overflow-hidden px-4 pt-8 pb-10 md:px-8 md:pt-16 md:pb-8">
-        <div className="pointer-events-none absolute inset-0 bg-landing-grid opacity-70" />
-        <div className="relative mx-auto max-w-[1180px]">
-          <Reveal>
-            <p className="text-[11px] font-medium tracking-[0.16em] text-[#6b6b66] uppercase md:text-[13px]">{t("Onion storage intelligence")}</p>
-            <h1 className="mt-4 max-w-[12ch] text-[36px] leading-[0.96] font-semibold tracking-[-0.06em] sm:text-[48px] md:mt-5 md:text-[84px]">
-              {t("Every stack, in view.")}
-            </h1>
-            <p className="mt-4 max-w-[42ch] text-[15px] leading-relaxed text-[#5c5c57] md:mt-6 md:text-[17px]">
-              {t("Onio reads the core, the top, humidity and odour, then shows which container needs attention first.")}
+    <main className="overflow-x-clip text-[#141414]">
+      <section className={`${WRAP} pt-10 md:pt-20`}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end lg:gap-16">
+          <h1 className="max-w-[11ch] text-[46px] leading-[0.98] font-medium tracking-[-0.04em] sm:text-[64px] md:text-[88px]">
+            {t("Catch onion rot before it spreads.")}
+          </h1>
+          <div>
+            <p className={LEAD}>
+              {t("Onio is a sensor module and app for onion stores. It measures the inside of every stack, day and night, and shows your team which one to open first.")}
             </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-              <Link href={primaryHref} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#141414] px-5 text-[14px] font-medium text-white hover:bg-[#2a2a2a] sm:h-12 sm:px-6">
-                {primaryLabel}
-                <ArrowUpRight className="size-4" />
-              </Link>
-              <Link href="/contact" className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-[14px] font-medium text-primary-foreground hover:bg-primary-hover sm:h-12 sm:px-6">
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/contact" className="inline-flex h-12 items-center rounded-full bg-primary px-6 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-hover">
                 {t("Book a demo")}
               </Link>
-              <Link href="/#product" className="inline-flex h-11 items-center justify-center rounded-full border border-[#d9d6ce] bg-white/70 px-5 text-[14px] font-medium hover:bg-white sm:h-12 sm:px-6">
-                {t("See the product")}
+              <Link href={accountHref} className="inline-flex h-12 items-center rounded-full border border-[#d4d4cf] px-6 text-[15px] font-medium transition-colors hover:bg-white">
+                {accountLabel}
               </Link>
             </div>
-          </Reveal>
-
-          <motion.div
-            className="relative mt-8 md:mt-16"
-            initial={reduce ? false : { opacity: 0, y: 72, clipPath: "inset(16% 8% 20% 8% round 36px)" }}
-            animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 24px)" }}
-            transition={{ duration: 1.15, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <HeroPhoto alt={t("Onion warehouse with stacked crates and a person taking a reading")} />
-            <div className="absolute right-3 bottom-3 left-3 hidden grid-cols-4 gap-2 md:grid md:right-6 md:bottom-6 md:left-auto md:w-[460px]">
-              {STATS.map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  className="rounded-2xl bg-white/92 px-3 py-3 backdrop-blur-md"
-                  initial={reduce ? false : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.45 + index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <p className="text-[22px] font-semibold tracking-[-0.04em] tabular">{stat.value}</p>
-                  <p className="mt-0.5 text-[11px] text-[#5c5c57]">{t(stat.label)}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-          <div className="mt-3 grid grid-cols-2 gap-2 md:hidden">
-            {STATS.map((stat) => (
-              <div key={stat.label} className="rounded-2xl border border-[#e4e0d6] bg-white px-3 py-3">
-                <p className="text-[20px] font-semibold tracking-[-0.04em] tabular">{stat.value}</p>
-                <p className="mt-0.5 text-[11px] text-[#5c5c57]">{t(stat.label)}</p>
-              </div>
-            ))}
           </div>
         </div>
+
+        <div className="relative mt-10 aspect-[4/5] overflow-hidden rounded-[20px] bg-[#2b2c2e] sm:aspect-[16/9] md:mt-16 md:rounded-[28px]">
+          <Image
+            src="/landing/hero-v8.jpg"
+            alt={t("An Onio module mounted on a crate of red onions")}
+            fill
+            preload
+            quality={90}
+            sizes="(max-width: 1180px) 100vw, 1180px"
+            className="object-cover"
+          />
+        </div>
+
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 md:mt-12 md:grid-cols-4">
+          {FACTS.map((fact) => (
+            <div key={fact.label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 max-w-[22ch] text-[14px] leading-snug text-[#575754]">{t(fact.label)}</dt>
+              <dd className="font-display text-[34px] leading-none font-medium tracking-[-0.03em] md:text-[44px]">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <motion.section
-        ref={productRef}
-        className="relative z-10 -mt-8 rounded-t-[36px] bg-[#f6f5f1] px-4 pt-12 pb-12 shadow-[0_-28px_70px_rgba(20,20,20,0.08)] md:-mt-16 md:rounded-t-[48px] md:px-8 md:pt-20 md:pb-16"
-        style={{ y: productY }}
-      >
-        <SectionReveal className="mx-auto max-w-[1180px]">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-primary-strong uppercase md:text-[13px]">{t("The store")}</p>
-          <p className="mt-4 max-w-[22ch] text-[28px] leading-[1.08] font-semibold tracking-[-0.045em] md:mt-5 md:text-[52px]">
-            {t("A modern onion warehouse, instrumented like a laboratory.")}
+      <section className={`${WRAP} pt-24 md:pt-40`}>
+        <Reveal className="grid gap-5 lg:grid-cols-2 lg:gap-16">
+          <h2 className={H2}>{t("A stack spoils from the inside.")}</h2>
+          <p className={`${LEAD} lg:pt-2`}>
+            {t("By the time the smell reaches the aisle, the onions around the first bad one are already soft. Onio watches three signs inside the stack, around the clock.")}
           </p>
-          <p className="mt-4 max-w-[54ch] text-[15px] leading-relaxed text-[#5c5c57] md:mt-6 md:text-[16px]">
-            {t("Each container becomes a measured stack. The dashboard keeps the night watch, and the morning starts with the pile that changed.")}
-          </p>
-        </SectionReveal>
-      </motion.section>
-
-      <section id="product" className="scroll-mt-20 px-4 pb-6 md:scroll-mt-24 md:px-8">
-        <div className="mx-auto grid max-w-[1180px] gap-3 md:gap-4 lg:grid-cols-3">
-          <Reveal from="left" className="overflow-hidden rounded-[24px] bg-[#171717] text-white md:rounded-[28px]">
-            <div className="p-3 md:p-5">
-              <div className="rounded-[18px] bg-white p-4 text-[#141414] md:rounded-[22px] md:p-5">
-                <div className="grid grid-cols-2 gap-x-4 gap-y-5">
-                  <Metric label="Avg humidity" value="67%" max="80%" min="54%" />
-                  <Metric label="Avg temperature" value="27°C" max="31°" min="24°" />
-                  <Metric label="Avg core" value="27.1°C" max="30.4°" min="24.8°" />
-                  <Metric label="Avg odour" value="0.24" max="0.41" min="0.12" />
-                </div>
-                <div className="mt-5 flex items-center justify-between text-[11px]">
-                  <span className="text-[#6b6b66]">{t("Store condition")}</span>
-                  <span className="font-medium text-primary-strong">{t("Stable overnight")}</span>
-                </div>
-                <div className="relative mt-2 flex h-8 items-end gap-[3px]">
-                  {QUALITY_BARS.map((color, i) => (
-                    <span key={i} className="flex-1 rounded-[1px]" style={{ height: "100%", background: color }} />
-                  ))}
-                  <span className="absolute top-[-2px] right-[18%] h-[36px] w-[3px] rounded-full bg-primary-strong" />
-                </div>
-                <p className="mt-3 text-[12px] text-[#5c5c57]">{t("Four readings stay on one card through the night.")}</p>
-              </div>
-            </div>
-            <div className="px-5 pt-2 pb-5 md:px-6 md:pb-6">
-              <h2 className="text-[20px] font-semibold tracking-[-0.03em] md:text-[22px]">{t("Container intelligence")}</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-white/75 md:text-[14px]">{t("Live core, top, humidity and odour, with the overnight range beside each number.")}</p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.08} className="overflow-hidden rounded-[24px] bg-[#1c1c1c] text-white md:rounded-[28px]">
-            <div className="p-3 md:p-5">
-              <div className="rounded-[18px] bg-white p-4 text-[#141414] md:rounded-[22px] md:p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[15px] font-semibold tracking-[-0.03em]">{t("Container A3")}</p>
-                    <p className="text-[12px] text-[#6b6b66]">{t("Core and top, last 24 hours")}</p>
-                  </div>
-                  <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-medium text-primary-strong">{t("Watch")}</span>
-                </div>
-                <div className="mt-4 flex items-center justify-between text-[12px] text-[#6b6b66]">
-                  <span>{t("Store condition")}</span>
-                  <span className="rounded-full bg-[#141414] px-2 py-0.5 text-[11px] text-white">{t("Hold 67% humidity")}</span>
-                </div>
-                <div className="mt-3 flex h-10 items-end gap-[5px]">
-                  {CONDITION_BARS.map((color, i) => (
-                    <span
-                      key={color}
-                      className="flex-1 rounded-sm"
-                      style={{ height: `${42 + ((i * 17) % 48)}%`, background: color }}
-                    />
-                  ))}
-                </div>
-                <div className="mt-2 flex justify-between text-[10px] text-[#8a877e]">
-                  <span>00:00</span>
-                  <span>06:00</span>
-                  <span>12:00</span>
-                  <span>18:00</span>
-                  <span>24:00</span>
-                </div>
-                <p className="mt-4 rounded-2xl bg-[#141414] px-3.5 py-3 text-[12px] leading-relaxed text-white">
-                  {t("Core is rising. Check A3 before the night shift.")}
-                </p>
-              </div>
-            </div>
-            <div className="px-5 pt-2 pb-5 md:px-6 md:pb-6">
-              <h2 className="text-[20px] font-semibold tracking-[-0.03em] md:text-[22px]">{t("Threshold tracker")}</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-white/75 md:text-[14px]">{t("Small changes wait. Spoilage reaches the person who can open the stack.")}</p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.16} from="right" className="relative min-h-[280px] overflow-hidden rounded-[24px] md:min-h-[420px] md:rounded-[28px]">
-            <Image src="/landing/aerial-grid.jpg" alt={t("Grid of monitored onion storage rooms")} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-black/10" />
-            <div className="absolute top-4 right-4 text-right text-white">
-              <p className="text-[12px] font-medium">{t("Room A1")}</p>
-              <p className="text-[11px] text-white/75">{t("Active monitoring")}</p>
-            </div>
-            <div className="absolute top-[38%] left-1/2 w-[58%] -translate-x-1/2 rounded-[18px] border border-white/40 bg-primary/35 p-3 text-center text-white backdrop-blur-[2px]">
-              <p className="text-[12px] font-medium">{t("Room A1")}</p>
-              <p className="text-[11px] text-white/80">{t("Active monitoring")}</p>
-            </div>
-            <div className="absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[12px] font-medium text-[#141414] shadow-sm">
-              {t("Learn more Room A1")}
-            </div>
-            <div className="absolute right-5 bottom-5 left-5 text-white">
-              <h2 className="text-[20px] font-semibold tracking-[-0.03em] md:text-[22px]">{t("Warehouse map")}</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-white/80 md:text-[14px]">{t("Every alert names the room and the container, so the floor stays readable.")}</p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="alerts" className="scroll-mt-20 px-4 py-14 md:scroll-mt-24 md:px-8 md:py-20">
-        <SectionReveal className="mx-auto max-w-[1180px]">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-primary-strong uppercase md:text-[13px]">{t("On the floor")}</p>
-          <h2 className="mt-3 max-w-[16ch] text-[30px] leading-[1.04] font-semibold tracking-[-0.05em] md:mt-4 md:text-[52px]">
-            {t("Every container watched, tracked, and flagged.")}
-          </h2>
-
-          <div className="mt-8 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-12">
-            <Reveal from="left" className="overflow-hidden rounded-[24px] bg-[#141414] p-5 text-white md:col-span-2 md:rounded-[28px] md:p-7 xl:col-span-7 xl:min-h-[420px]">
-              <div className="grid h-full gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
-                <div>
-                  <div className="grid size-10 place-items-center rounded-full bg-white/10 text-primary">
-                    <Wifi className="size-4" />
-                  </div>
-                  <h3 className="mt-5 text-[24px] font-semibold tracking-[-0.04em] md:text-[32px]">{t("Every container tracked")}</h3>
-                  <p className="mt-3 max-w-[34ch] text-[14px] leading-relaxed text-white/70 md:text-[15px]">
-                    {t("Each paired stack keeps its own live card, so the store is watched container by container.")}
-                  </p>
-                </div>
-                <div className="rounded-[22px] border border-white/10 bg-white/5 p-3 md:p-4">
-                  <div className="mb-3 flex items-center justify-between text-[12px] text-white/55">
-                    <span>{t("Live store")}</span>
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-[#141414]">{t("6 cards")}</span>
-                  </div>
-                  <ContainerGrid />
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.08} from="right" className="overflow-hidden rounded-[24px] border border-[#e4e0d6] bg-white p-5 md:rounded-[28px] md:p-7 xl:col-span-5 xl:min-h-[420px]">
-              <div className="grid size-10 place-items-center rounded-full bg-primary-soft text-primary-strong">
-                <Flag className="size-4" />
-              </div>
-              <h3 className="mt-5 text-[24px] font-semibold tracking-[-0.04em] md:text-[30px]">{t("Anomalies flagged")}</h3>
-              <p className="mt-3 max-w-[36ch] text-[14px] leading-relaxed text-[#5c5c57] md:text-[15px]">
-                {t("A container that leaves the store pattern is marked, named, and kept on the floor list.")}
-              </p>
-              <div className="mt-6 rounded-[22px] bg-[#141414] p-4 text-white">
-                <div className="flex items-center justify-between">
-                  <p className="text-[15px] font-semibold">{t("Container A3")}</p>
-                  <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-[#141414]">{t("Watch")}</span>
-                </div>
-                <p className="mt-3 text-[13px] leading-relaxed text-white/70">{t("Core is rising. Check A3 before the night shift.")}</p>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-[12px]">
-                  <div className="rounded-xl bg-white/8 px-2.5 py-2">
-                    <p className="text-white/50">{t("Core")}</p>
-                    <p className="mt-1 font-medium tabular">27.1°C</p>
-                  </div>
-                  <div className="rounded-xl bg-white/8 px-2.5 py-2">
-                    <p className="text-white/50">{t("Humidity")}</p>
-                    <p className="mt-1 font-medium tabular">67%</p>
-                  </div>
-                  <div className="rounded-xl bg-white/8 px-2.5 py-2">
-                    <p className="text-white/50">{t("Odour")}</p>
-                    <p className="mt-1 font-medium tabular">0.24</p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.04} from="scale" className="rounded-[24px] border border-[#e4e0d6] bg-white p-5 md:rounded-[28px] md:p-6 xl:col-span-4">
-              <div className="grid size-10 place-items-center rounded-full bg-primary-soft text-primary-strong">
-                <Bell className="size-4" />
-              </div>
-              <h3 className="mt-4 text-[20px] font-semibold tracking-[-0.03em] md:text-[22px]">{t("Email, Wi-Fi alarms, WhatsApp")}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#5c5c57]">{t("The same alert can reach the team by email, WhatsApp, and the warehouse alarm path.")}</p>
-              <div className="mt-5 space-y-2">
-                {[
-                  [t("Email"), t("A3 left the store pattern")],
-                  [t("WhatsApp"), t("Check A3 before the night shift.")],
-                  [t("Wi-Fi alarm"), t("Warehouse path armed")],
-                ].map(([label, body]) => (
-                  <div key={label} className="rounded-2xl bg-[#f6f5f1] px-3.5 py-3">
-                    <p className="text-[12px] font-medium text-primary-strong">{label}</p>
-                    <p className="mt-0.5 text-[13px] text-[#3f3f3a]">{body}</p>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1} className="rounded-[24px] bg-primary-soft p-5 md:rounded-[28px] md:p-6 xl:col-span-4">
-              <div className="grid size-10 place-items-center rounded-full bg-white text-primary-strong">
-                <Download className="size-4" />
-              </div>
-              <h3 className="mt-4 text-[20px] font-semibold tracking-[-0.03em] md:text-[22px]">{t("Download the record")}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#3f5a4c]">{t("Export a day, a week, or a custom date range as a CSV when the store needs a file.")}</p>
-              <div className="mt-5 overflow-hidden rounded-[18px] bg-white">
-                <div className="grid grid-cols-[1.1fr_0.7fr_0.7fr] gap-2 border-b border-[#e4e0d6] px-3 py-2 text-[11px] text-[#8a877e]">
-                  <span>{t("Container")}</span>
-                  <span>{t("Core")}</span>
-                  <span>{t("Humidity")}</span>
-                </div>
-                {[
-                  ["A1", "24.8°C", "64%"],
-                  ["A3", "27.1°C", "67%"],
-                  ["B2", "25.2°C", "63%"],
-                ].map((row) => (
-                  <div key={row[0]} className="grid grid-cols-[1.1fr_0.7fr_0.7fr] gap-2 px-3 py-2.5 text-[12px] tabular">
-                    <span className="font-medium">{row[0]}</span>
-                    <span>{row[1]}</span>
-                    <span>{row[2]}</span>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.16} from="right" className="rounded-[24px] border border-[#e4e0d6] bg-white p-5 md:col-span-2 md:rounded-[28px] md:p-6 xl:col-span-4">
-              <div className="grid size-10 place-items-center rounded-full bg-primary-soft text-primary-strong">
-                <Users className="size-4" />
-              </div>
-              <h3 className="mt-4 text-[20px] font-semibold tracking-[-0.03em] md:text-[22px]">{t("Teams on one warehouse")}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#5c5c57]">{t("Owners can add supervisors and floor staff so everyone sees the same containers.")}</p>
-              <div className="mt-5 space-y-2">
-                {[
-                  ["AK", t("Owner"), t("Full store")],
-                  ["SV", t("Supervisor"), t("Floor list")],
-                  ["FS", t("Floor staff"), t("Same containers")],
-                ].map(([initials, role, scope]) => (
-                  <div key={role} className="flex items-center gap-3 rounded-2xl bg-[#f6f5f1] px-3 py-2.5">
-                    <span className="grid size-9 place-items-center rounded-full bg-[#141414] text-[11px] font-semibold text-white">{initials}</span>
-                    <div>
-                      <p className="text-[13px] font-medium">{role}</p>
-                      <p className="text-[12px] text-[#6b6b66]">{scope}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </SectionReveal>
-      </section>
-
-      <section className="px-4 py-8 md:px-8">
-        <SectionReveal className="mx-auto grid max-w-[1180px] items-center gap-8 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-10">
-          <Reveal from="left">
-            <div className="mb-4 grid size-11 place-items-center rounded-full bg-primary-soft text-primary-strong md:mb-5">
-              <span className="text-[18px] font-semibold">24</span>
-            </div>
-            <h2 className="text-[30px] leading-[1.04] font-semibold tracking-[-0.05em] md:text-[52px]">{t("24-hour store trend")}</h2>
-            <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-[#5c5c57] md:mt-5 md:text-[16px]">
-              {t("Core temperature, humidity and odour stay on one chart, so a slow change is visible before the smell reaches the aisle.")}
-            </p>
-            <Link
-              href="/#hardware"
-              className="mt-6 inline-flex h-11 items-center gap-3 rounded-full bg-primary pr-2 pl-5 text-[14px] font-medium text-primary-foreground hover:bg-primary-hover md:mt-8 md:h-12"
-            >
-              {t("Learn more")}
-              <span className="grid size-8 place-items-center rounded-full bg-[#141414] text-white">
-                <ArrowUpRight className="size-4" />
-              </span>
-            </Link>
-          </Reveal>
-          <Reveal delay={0.1} from="right" className="overflow-hidden rounded-[24px] border border-[#e4e0d6] bg-white p-4 md:rounded-[28px] md:p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[13px] font-medium">{t("Store trend")}</p>
-                <p className="text-[12px] text-[#8a877e]">{t("Container A1")}</p>
-              </div>
-              <span className="rounded-full border border-[#e4e0d6] px-3 py-1 text-[12px] text-[#5c5c57]">{t("Conditions")}</span>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-3 text-[12px] text-[#6b6b66]">
-              <p>
-                {t("Past night")}
-                <span className="mt-0.5 block font-medium text-[#141414]">{t("Last 24 hours")}</span>
-              </p>
-              <p>
-                {t("This morning")}
-                <span className="mt-0.5 block font-medium text-[#141414]">{t("Live now")}</span>
+        </Reveal>
+        <Reveal className="mt-10 border-t border-[#d9d9d4] md:mt-16">
+          {SIGNALS.map((signal) => (
+            <div key={signal.name} className="grid gap-2 border-b border-[#d9d9d4] py-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,0.5fr)] md:gap-10 md:py-8">
+              <h3 className="text-[20px] font-medium tracking-[-0.02em] md:text-[24px]">{t(signal.name)}</h3>
+              <p className="max-w-[56ch] text-[15px] leading-relaxed text-[#575754] md:text-[16px]">{t(signal.why)}</p>
+              <p className="text-[14px] text-[#575754] md:text-right">
+                <span className="block text-[13px] text-[#7a7a76]">{t("Flagged at")}</span>
+                <span className="font-medium text-primary-strong">{t(signal.limit)}</span>
               </p>
             </div>
-            <div className="mt-4 flex items-center justify-between text-[12px]">
-              <span className="text-[#6b6b66]">{t("Store quality")}</span>
-              <span className="font-medium text-primary-strong">{t("Stable")}</span>
-            </div>
-            <div className="mt-2 flex h-3 overflow-hidden rounded-full">
-              {QUALITY_BARS.map((color, i) => (
-                <span key={i} className="flex-1" style={{ background: color }} />
-              ))}
-            </div>
-            <div className="mt-5 grid gap-4 md:grid-cols-[140px_minmax(0,1fr)]">
-              <div className="space-y-2 text-[12px]">
-                <p className="text-[#8a877e]">{t("Local station")}</p>
-                {[
-                  [t("Humidity"), "67%"],
-                  [t("Core"), "27.1°C"],
-                  [t("Top"), "24.6°C"],
-                  [t("Odour"), "0.24"],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between gap-3">
-                    <span className="text-[#6b6b66]">{label}</span>
-                    <span className="font-medium tabular">{value}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="relative">
-                <svg viewBox="0 0 420 180" className="h-[150px] w-full md:h-[180px]" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="onioTrend" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#f0a43a" stopOpacity="0.55" />
-                      <stop offset="55%" stopColor="#3ecf8e" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#118452" stopOpacity="0.04" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 118 C50 112 80 78 130 86 C190 96 220 52 280 60 C330 66 370 40 420 48 L420 180 L0 180 Z" fill="url(#onioTrend)" />
-                  <path d="M0 118 C50 112 80 78 130 86 C190 96 220 52 280 60 C330 66 370 40 420 48" fill="none" stroke="#c9842a" strokeWidth="2.5" />
-                  <line x1="210" x2="210" y1="18" y2="168" stroke="#141414" strokeDasharray="3 4" strokeWidth="1" />
-                </svg>
-                <div className="absolute top-6 left-[38%] rounded-xl bg-[#141414] px-3 py-2 text-[11px] leading-relaxed text-white shadow-lg md:top-8 md:left-[42%]">
-                  <p>{t("Core")} 27.1°C</p>
-                  <p>{t("Humidity")} 67%</p>
-                  <p>{t("Odour")} 0.24</p>
-                </div>
-                <div className="mt-1 flex justify-between text-[10px] text-[#8a877e]">
-                  <span>12:00</span>
-                  <span>15:00</span>
-                  <span>18:00</span>
-                  <span>21:00</span>
-                  <span>00:00</span>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </SectionReveal>
+          ))}
+        </Reveal>
+        <p className="mt-4 text-[13px] text-[#7a7a76]">{t("These are the limits built into the module.")}</p>
       </section>
 
-      <section id="hardware" className="scroll-mt-20 px-4 py-10 md:scroll-mt-24 md:px-8 md:py-12">
-        <SectionReveal className="mx-auto grid max-w-[1180px] overflow-hidden rounded-[24px] bg-white md:rounded-[32px] lg:grid-cols-2">
-          <Reveal from="left" className="relative min-h-[260px] bg-[#f3f1eb] md:min-h-[420px]">
-            <Image src="/landing/hardware-module-v6.jpg" alt={t("Closed white Onio module with the name printed on top")} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-          </Reveal>
-          <Reveal delay={0.08} from="right" className="flex flex-col justify-center p-5 md:p-12">
-            <p className="text-[11px] font-medium tracking-[0.16em] text-primary-strong uppercase md:text-[13px]">{t("The module")}</p>
-            <h2 className="mt-3 text-[28px] leading-[1.05] font-semibold tracking-[-0.045em] md:mt-4 md:text-[44px]">{t("A quiet module for a working store.")}</h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#5c5c57] md:mt-5 md:text-[16px]">
-              {t("It sits with the stack, reads the container through the night, and keeps the warehouse on one screen.")}
-            </p>
-            <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[18px] md:mt-8 md:rounded-[22px]">
-              <Image src="/landing/hardware-installed-v6.jpg" alt={t("White Onio module mounted beside onion crates")} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
-            </div>
-          </Reveal>
-        </SectionReveal>
-      </section>
-
-      <section id="how" className="scroll-mt-20 px-4 py-14 md:scroll-mt-24 md:px-8 md:py-20">
-        <SectionReveal className="mx-auto max-w-[1180px]">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-primary-strong uppercase md:text-[13px]">{t("How it works")}</p>
-          <h2 className="mt-3 max-w-[16ch] text-[30px] leading-[1.04] font-semibold tracking-[-0.05em] md:mt-4 md:text-[52px]">{t("Three steps from crate to decision.")}</h2>
-          <div className="mt-8 grid gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
-            {HOW.map((step, index) => (
-              <Reveal key={step.n} delay={index * 0.1} from={index === 0 ? "left" : index === 2 ? "right" : "up"} className="overflow-hidden rounded-[24px] border border-[#e4e0d6] bg-white md:rounded-[28px]">
-                <div className="relative aspect-[4/3] bg-[#f6f5f1]">
-                  <Image src={step.image} alt={t(step.title)} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-                </div>
-                <div className="p-5 md:p-6">
-                  <p className="font-mono text-[12px] text-[#8a877e]">{step.n}</p>
-                  <h3 className="mt-3 text-[18px] font-semibold tracking-[-0.03em] md:text-[20px]">{t(step.title)}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[#5c5c57] md:text-[14.5px]">{t(step.body)}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </SectionReveal>
-      </section>
-
-      <section className="relative">
-        <div className="sticky top-[64px] px-4 pb-6 md:top-[72px] md:px-8 md:pb-8">
-          <Reveal from="scale" className="relative mx-auto min-h-[280px] max-w-[1180px] overflow-hidden rounded-[24px] md:min-h-[420px] md:rounded-[32px]">
-            <Image src="/landing/sensor-room-v6.jpg" alt={t("Onion storage room with Onio modules on the racks")} fill sizes="100vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/15 to-transparent" />
-            <div className="absolute bottom-6 left-5 max-w-[18ch] text-white md:bottom-12 md:left-12">
-              <p className="text-[11px] tracking-[0.16em] uppercase md:text-[13px]">{t("Sensor room")}</p>
-              <h2 className="mt-2 text-[28px] leading-[1.05] font-semibold tracking-[-0.04em] md:mt-3 md:text-[48px]">{t("Every stack, measured.")}</h2>
-            </div>
-          </Reveal>
-        </div>
-        <div className="h-[18vh] md:h-[28vh]" />
-      </section>
-
-      <section id="faq" className="relative z-10 -mt-16 scroll-mt-20 rounded-t-[32px] bg-[#f6f5f1] px-4 py-14 shadow-[0_-24px_60px_rgba(20,20,20,0.08)] md:-mt-20 md:scroll-mt-24 md:rounded-t-[40px] md:px-8 md:py-20">
-        <SectionReveal className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
-          <Reveal from="left">
-            <p className="text-[11px] font-medium tracking-[0.16em] text-primary-strong uppercase md:text-[13px]">{t("FAQ")}</p>
-            <h2 className="mt-3 text-[30px] font-semibold tracking-[-0.045em] md:mt-4 md:text-[36px]">{t("Questions, answered.")}</h2>
-            <Link href="/contact" className="mt-4 inline-block text-[14px] font-medium hover:underline">
-              {t("Book a demo")}
-            </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-2 block text-[14px] text-[#5c5c57] hover:underline">
-              {CONTACT_EMAIL}
-            </a>
-          </Reveal>
-          <Reveal delay={0.08} from="right" className="divide-y divide-[#e4e0d6] rounded-[24px] border border-[#e4e0d6] bg-white md:rounded-[28px]">
-            {FAQS.map((item) => (
-              <details key={item.q} className="group px-4 py-4 md:px-5">
-                <summary className="cursor-pointer list-none text-[14px] font-medium marker:content-none md:text-[15px]">
-                  <span className="flex items-center justify-between gap-4">
-                    {t(item.q)}
-                    <span className="text-[#8a877e] group-open:hidden">+</span>
-                    <span className="hidden text-[#8a877e] group-open:inline">–</span>
-                  </span>
-                </summary>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#5c5c57] md:text-[14px]">{t(item.a)}</p>
-              </details>
-            ))}
-          </Reveal>
-        </SectionReveal>
-      </section>
-
-      <section className="relative z-10 bg-[#f6f5f1] px-4 pb-6 md:px-8">
-        <Reveal from="scale" className="mx-auto grid max-w-[1180px] overflow-hidden rounded-[24px] bg-[#111111] text-white md:rounded-[32px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-          <div className="px-5 py-10 md:px-14 md:py-20">
-            <h2 className="max-w-[14ch] text-[30px] leading-[1.04] font-semibold tracking-[-0.05em] md:text-[56px]">
-              {t("Know which container to open first.")}
-            </h2>
-            <p className="mt-4 max-w-[42ch] text-[15px] leading-relaxed text-white/70 md:mt-5 md:text-[16px]">
-              {t("Create the warehouse, pair the modules, and start the night with a live store.")}
-            </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3">
-              <Link href="/contact" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-primary-foreground hover:bg-primary-hover sm:h-12 sm:px-6">
-                {t("Book a demo")}
-                <ArrowUpRight className="size-4" />
-              </Link>
-              <Link href={primaryHref} className="inline-flex h-11 items-center justify-center rounded-full border border-white/20 px-5 text-[14px] font-medium text-white hover:bg-white/10 sm:h-12 sm:px-6">
-                {primaryLabel}
-              </Link>
-            </div>
-          </div>
-          <div className="relative min-h-[220px] lg:min-h-full">
-            <Image src="/landing/cta-monitor-v6.jpg" alt={t("White Onio module linked to an onion crate by green digital traces")} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+      <section id="product" className={`${WRAP} scroll-mt-20 pt-24 md:pt-40`}>
+        <Reveal className="max-w-[720px]">
+          <h2 className={H2}>{t("The whole store on one screen.")}</h2>
+          <p className={`${LEAD} mt-5`}>{t("Open the app on a phone or a computer, in English, Hindi or Marathi.")}</p>
+        </Reveal>
+        <Reveal className="mt-10 overflow-hidden rounded-[14px] border border-[#dcdcd7] bg-white shadow-[0_30px_80px_-40px_rgba(20,20,20,0.35)] md:mt-14 md:rounded-[20px]">
+          <div className="relative aspect-[4/5] sm:aspect-[1360/900]">
+            <Image
+              src="/landing/app-overview-v8.webp"
+              alt={t("Onio app overview with two containers, one marked for attention")}
+              fill
+              quality={90}
+              sizes="(max-width: 640px) 190vw, 1180px"
+              className="object-cover object-left-top"
+            />
           </div>
         </Reveal>
+        <p className="mt-4 text-[13px] text-[#7a7a76]">{t("The Onio app, showing our demo warehouse.")}</p>
+        <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-12">
+          {SCREEN_POINTS.map((point) => (
+            <div key={point.title}>
+              <h3 className="text-[20px] font-medium tracking-[-0.02em]">{t(point.title)}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#575754]">{t(point.body)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="hardware" className={`${WRAP} scroll-mt-20 pt-24 md:pt-40`}>
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
+          <Reveal>
+            <h2 className={H2}>{t("One module for each stack.")}</h2>
+            <p className={`${LEAD} mt-5`}>
+              {t("It mounts on the crate, reads the stack and shows the numbers on its own display. Anyone on the floor can check it without opening the app.")}
+            </p>
+          </Reveal>
+          <Reveal>
+            <Image
+              src="/landing/module-v8.webp"
+              alt={t("The Onio module, a pale enclosure with a small display on its sloped front")}
+              width={1450}
+              height={990}
+              quality={90}
+              sizes="(max-width: 1024px) 100vw, 680px"
+              className="h-auto w-full"
+            />
+          </Reveal>
+        </div>
+
+        <div className="mt-6 grid items-center gap-8 md:mt-12 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <Image
+              src="/landing/inside-v8.webp"
+              alt={t("The module opened up: lid and display, circuit board with gas sensor and relays, and base")}
+              width={1460}
+              height={1250}
+              quality={90}
+              sizes="(max-width: 1024px) 100vw, 560px"
+              className="h-auto w-full"
+            />
+          </Reveal>
+          <Reveal>
+            <h3 className="text-[24px] font-medium tracking-[-0.025em] md:text-[32px]">{t("What’s inside")}</h3>
+            <dl className="mt-6 border-t border-[#d9d9d4]">
+              {SPECS.map((spec) => (
+                <div key={spec.name} className="grid gap-0.5 border-b border-[#d9d9d4] py-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-6">
+                  <dt className="text-[15px] text-[#575754]">{t(spec.name)}</dt>
+                  <dd className="text-[15px] font-medium">{t(spec.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+
+        <div className="mt-10 grid gap-4 md:mt-16 md:grid-cols-2 md:gap-6">
+          {[
+            { src: "/landing/display-v8.jpg", alt: "Close view of the module display showing core temperature and humidity" },
+            { src: "/landing/table-v8.jpg", alt: "An Onio module beside four red onions, with full crates behind" },
+          ].map((image) => (
+            <Reveal key={image.src} className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#e6e6e2] md:rounded-[24px]">
+              <Image src={image.src} alt={t(image.alt)} fill quality={90} sizes="(max-width: 768px) 100vw, 580px" className="object-cover object-[38%_60%]" />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-24 bg-[#111111] text-white md:mt-40">
+        <div className="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[2/1]">
+          <Image src="/landing/store-v8.jpg" alt={t("A store aisle with an Onio module on every stack of onions")} fill quality={90} sizes="100vw" className="object-cover" />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#111111] to-transparent" />
+        </div>
+        <div className={`${WRAP} relative -mt-16 pb-16 md:-mt-28 md:pb-28`}>
+          <Reveal>
+            <h2 className={`${H2} max-w-[16ch]`}>{t("It acts while the store is closed.")}</h2>
+            <p className="mt-5 max-w-[54ch] text-[16px] leading-relaxed text-white/70 md:text-[18px]">
+              {t("Connect your fans and cooling to the module. When a reading passes its limit, the module switches them on. The rules run on the module, so they keep working when the Wi-Fi is down.")}
+            </p>
+            <dl className="mt-10 grid border-t border-white/15 md:mt-14 md:grid-cols-3 md:gap-10">
+              {RULES.map((rule) => (
+                <div key={rule.when} className="border-b border-white/15 py-5 md:border-b-0 md:py-6">
+                  <dt className="text-[15px] text-white/60">{t(rule.when)}</dt>
+                  <dd className="mt-1 text-[18px] font-medium tracking-[-0.015em] md:text-[20px]">{t(rule.then)}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      <section id="how" className={`${WRAP} scroll-mt-20 pt-20 md:pt-36`}>
+        <h2 className={H2}>{t("Running in three steps.")}</h2>
+        <ol className="mt-10 grid gap-8 md:mt-16 md:grid-cols-3 md:gap-12">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="border-t border-[#141414] pt-5">
+              <span className="font-display text-[15px] text-[#7a7a76]">{index + 1}</span>
+              <h3 className="mt-6 text-[22px] font-medium tracking-[-0.02em] md:mt-10 md:text-[26px]">{t(step.title)}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#575754] md:text-[16px]">{t(step.body)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="faq" className={`${WRAP} scroll-mt-20 pt-24 md:pt-40`}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
+          <div>
+            <h2 className={H2}>{t("Questions")}</h2>
+            <p className="mt-4 text-[15px] text-[#575754]">
+              {t("Ask us anything else at")}{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-[#141414] underline underline-offset-4">
+                {CONTACT_EMAIL}
+              </a>
+            </p>
+          </div>
+          <div className="border-t border-[#d9d9d4]">
+            {FAQS.map((item) => (
+              <details key={item.q} className="group border-b border-[#d9d9d4]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17px] font-medium tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+                  {t(item.q)}
+                  <Plus className="size-5 shrink-0 text-[#7a7a76] transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
+                </summary>
+                <p className="max-w-[62ch] pb-6 text-[15px] leading-relaxed text-[#575754] md:text-[16px]">{t(item.a)}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={`${WRAP} py-20 md:py-36`}>
+        <div className="grid overflow-hidden rounded-[20px] bg-[#0b0b0c] text-white md:rounded-[28px] lg:grid-cols-2">
+          <div className="flex flex-col justify-center px-6 py-12 md:px-14 md:py-20">
+            <h2 className={H2}>{t("See it on your own onions.")}</h2>
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed text-white/70 md:text-[18px]">
+              {t("Tell us how you store and how many stacks you have. We’ll show you the module and the app.")}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/contact" className="inline-flex h-12 items-center rounded-full bg-primary px-6 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-hover">
+                {t("Book a demo")}
+              </Link>
+              <Link href={accountHref} className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-[15px] font-medium transition-colors hover:bg-white/10">
+                {accountLabel}
+              </Link>
+            </div>
+          </div>
+          <div className="relative min-h-[320px] lg:min-h-[520px]">
+            <Image src="/landing/night-v8.jpg" alt={t("An Onio module and three red onions in low light")} fill quality={90} sizes="(max-width: 1024px) 100vw, 590px" className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0b0b0c] to-transparent to-25% lg:bg-gradient-to-r lg:to-40%" />
+          </div>
+        </div>
       </section>
     </main>
   );

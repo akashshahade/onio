@@ -32,7 +32,7 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#f6f5f1]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 bg-[#f6f6f4]/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-2 px-4 md:h-[72px] md:gap-3 md:px-8">
         <Link href="/" aria-label={t("Onio home")}>
           <Logo size="sm" className="md:hidden" />
@@ -40,9 +40,9 @@ export function SiteHeader() {
             <Logo />
           </span>
         </Link>
-        <nav className="mx-auto hidden items-center gap-1 rounded-full border border-[#e4e0d6] bg-white/80 p-1 text-[13.5px] text-[#3f3f46] lg:flex">
+        <nav className="mx-auto hidden items-center gap-1 rounded-full border border-[#e2e2dd] bg-white/80 p-1 text-[13.5px] text-[#3f3f46] lg:flex">
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-full px-3 py-1.5 transition-colors hover:bg-[#f6f5f1] hover:text-[#141414]">
+            <Link key={item.href} href={item.href} className="rounded-full px-3 py-1.5 transition-colors hover:bg-[#f6f6f4] hover:text-[#141414]">
               {t(item.label)}
             </Link>
           ))}
@@ -68,7 +68,7 @@ export function SiteHeader() {
           )}
           <button
             type="button"
-            className="inline-flex size-9 items-center justify-center rounded-full border border-[#e4e0d6] bg-white md:size-10 lg:hidden"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-[#e2e2dd] bg-white md:size-10 lg:hidden"
             aria-expanded={open}
             aria-label={open ? t("Close menu") : t("Open menu")}
             onClick={() => setOpen((value) => !value)}
@@ -78,7 +78,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav className="border-t border-[#e4e0d6] bg-[#f6f5f1] px-4 py-3 lg:hidden">
+        <nav className="border-t border-[#e2e2dd] bg-[#f6f6f4] px-4 py-3 lg:hidden">
           <div className="mx-auto flex max-w-[1180px] flex-col gap-1">
             {NAV.map((item) => (
               <Link
