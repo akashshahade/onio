@@ -1,7 +1,7 @@
 export const FAQS = [
   {
     q: "What does Onio measure?",
-    a: "Temperature and humidity at the core and the top of the stack, and hydrogen sulphide, a gas that rotting onions give off.",
+    a: "Temperature and humidity at the core and the top of the stack, plus the early signs of spoilage.",
   },
   {
     q: "Do we need a module on every stack?",
@@ -13,15 +13,15 @@ export const FAQS = [
   },
   {
     q: "What does a module need to run?",
-    a: "A power socket and Wi-Fi. It runs on a 5 V, 2 A adapter, and you connect it from a phone.",
+    a: "A power socket and Wi-Fi. You connect it from a phone.",
   },
   {
     q: "What happens if the internet drops?",
-    a: "The module keeps reading its sensors and running your fan, cooling and UV-C rules. The app shows it as offline until the connection returns, then live readings continue.",
+    a: "The module keeps watching the stack. The app shows it as offline until the connection returns.",
   },
   {
     q: "How do we find out something is wrong?",
-    a: "The app marks the container and lists the alert with the reading that moved and what to check. For a gas rise, the module’s own display shows an alarm too.",
+    a: "The app marks the stack and names the reading that moved.",
   },
   {
     q: "Can we download the readings?",

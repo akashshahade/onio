@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} · ${SITE_TAGLINE}` },
-  description: "Smart monitoring for onion storage: sensors for temperature, humidity and spoilage odour in every container.",
+  description: "AI-powered onion storage. Sensors on every stack, and an app that shows which crate to open first.",
   alternates: { canonical: "/" },
 };
 

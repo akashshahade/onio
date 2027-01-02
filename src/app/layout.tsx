@@ -10,18 +10,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${SITE_NAME} · ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
-  description: "Smart monitoring for onion storage: sensors for temperature, humidity and spoilage odour in every container.",
+  description: "AI-powered onion storage: sensors for temperature, humidity and spoilage on every stack.",
   applicationName: SITE_NAME,
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     title: `${SITE_NAME} · ${SITE_TAGLINE}`,
-    description: "Smart monitoring for onion storage: sensors for temperature, humidity and spoilage odour in every container.",
+    description: "AI-powered onion storage: sensors for temperature, humidity and spoilage on every stack.",
   },
   twitter: {
     card: "summary",
     title: `${SITE_NAME} · ${SITE_TAGLINE}`,
-    description: "Smart monitoring for onion storage.",
+    description: "AI-powered onion storage.",
   },
 };
 

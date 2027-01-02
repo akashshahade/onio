@@ -573,5 +573,241 @@ export const marketing: Locale = {
       "हाँ। ऐप अंग्रेज़ी, हिंदी और मराठी में उपलब्ध है।",
       "होय. अ‍ॅप इंग्रजी, हिंदी आणि मराठीत उपलब्ध आहे.",
     ],
+    "A module on the stack, and an app that shows your team which one to open first.": [
+      "ढेर पर एक मॉड्यूल, और एक ऐप जो टीम को बताता है कि पहले कौन सा खोलना है।",
+      "ढिगाऱ्यावर एक मॉड्यूल, आणि एक अ‍ॅप जे टीमला आधी कोणता उघडायचा ते दाखवते.",
+    ],
+    "By the time the smell reaches the aisle, the onions around the first bad one are already soft. Onio watches the stack from the inside, day and night.": [
+      "गंध गलियारे तक पहुँचने तक पहले ख़राब प्याज़ के आसपास वाले भी नरम हो चुके होते हैं। ओनियो दिन-रात ढेर को अंदर से देखता है।",
+      "वास गल्लीत येईपर्यंत पहिल्या खराब कांद्याजवळचे कांदेही मऊ झालेले असतात. ओनियो दिवसरात्र ढीग आतून पाहते.",
+    ],
+    Temperature: ["तापमान", "तापमान"],
+    "Trouble often starts in the middle of the stack, while the outside still looks fine.": [
+      "दिक्कत अक्सर ढेर के बीच से शुरू होती है, जबकि बाहर अभी ठीक दिखता है।",
+      "त्रास अनेकदा ढिगाऱ्याच्या मध्यातून सुरू होतो, तर बाहेर अजून ठीक दिसते.",
+    ],
+    "The air around the onions tells you when the store is getting too wet or too dry.": [
+      "प्याज़ के आसपास की हवा बताती है कि गोदाम ज़्यादा गीला या ज़्यादा सूखा हो रहा है।",
+      "कांद्यांभोवतीची हवा सांगते की गोदाम जास्त ओले किंवा जास्त कोरडे होत आहे.",
+    ],
+    "Early spoilage": ["शुरुआती सड़न", "सुरुवातीची सड"],
+    "Onio notices the first signs of rot before the smell reaches the aisle.": [
+      "ओनियो सड़न के पहले संकेत पकड़ता है, इससे पहले कि गंध गलियारे तक पहुँचे।",
+      "वास गल्लीत येण्याआधी ओनियो सडीची पहिली चिन्हे ओळखते.",
+    ],
+    "Each stack has a clear status. The ones that need a look are marked.": [
+      "हर ढेर की स्थिति साफ़ दिखती है। जिन्हें देखना है, वे चिह्नित होते हैं।",
+      "प्रत्येक ढिगाऱ्याची स्थिती स्पष्ट दिसते. ज्यांना पहायचे आहे, ते चिन्हांकित होतात.",
+    ],
+    "An alert names the container, so the morning starts in the right place.": [
+      "अलर्ट कंटेनर का नाम बताता है, ताकि सुबह सही जगह से शुरू हो।",
+      "इशारा कंटेनरचे नाव सांगतो, म्हणजे सकाळ योग्य जागेपासून सुरू होते.",
+    ],
+    "Download the readings when you need them, for a day or a season.": [
+      "ज़रूरत हो तो रीडिंग डाउनलोड करें, एक दिन की या पूरे सीज़न की।",
+      "गरज असेल तेव्हा रीडिंग डाउनलोड करा, एका दिवसाची किंवा संपूर्ण हंगामाची.",
+    ],
+    "The Onio module opened, with the lid, board and base": [
+      "खुला ओनियो मॉड्यूल, ढक्कन, बोर्ड और आधार के साथ",
+      "उघडलेले ओनियो मॉड्यूल, झाकण, बोर्ड आणि तळासह",
+    ],
+    "One closed module, built for the crate. The display on the front is there for anyone walking the floor.": [
+      "क्रेट के लिए बना एक बंद मॉड्यूल। सामने का डिस्प्ले गोदाम में चलने वाले किसी के लिए है।",
+      "क्रेटसाठी बनवलेले एक बंद मॉड्यूल. पुढचा डिस्प्ले गोदामात फिरणाऱ्या कोणासाठीही आहे.",
+    ],
+    "Close view of the module display": [
+      "मॉड्यूल डिस्प्ले का पास से दृश्य",
+      "मॉड्यूल डिस्प्लेचे जवळून दृश्य",
+    ],
+    "When a stack needs attention, the module can switch on the equipment you already use. That keeps working after the store is closed.": [
+      "जब किसी ढेर को ध्यान चाहिए, मॉड्यूल आपके मौजूदा उपकरण चालू कर सकता है। गोदाम बंद होने के बाद भी यह चलता रहता है।",
+      "एखाद्या ढिगाऱ्याला लक्ष हवे असेल तेव्हा मॉड्यूल तुमची आधीची उपकरणे सुरू करू शकते. गोदाम बंद झाल्यावरही ते काम करते.",
+    ],
+    "Fix it to the crate or rack, with the sensors in the stack.": [
+      "इसे क्रेट या रैक पर लगाएँ, सेंसर ढेर के अंदर रखें।",
+      "ते क्रेट किंवा रॅकवर बसवा, सेन्सर ढिगाऱ्यात ठेवा.",
+    ],
+    "Plug it in and join it to your Wi-Fi.": [
+      "इसे बिजली से जोड़ें और अपने Wi-Fi से मिलाएँ।",
+      "ते विजेला जोडा आणि तुमच्या Wi-Fi शी जोडा.",
+    ],
+    "Start with the container Onio has marked, and leave the healthy ones closed.": [
+      "उस कंटेनर से शुरू करें जिसे ओनियो ने चिह्नित किया है, और ठीक कंटेनर बंद रहने दें।",
+      "ओनियोने चिन्हांकित केलेल्या कंटेनरपासून सुरुवात करा, आणि चांगले कंटेनर बंद राहू द्या.",
+    ],
+    "It mounts on the crate and shows the stack on its own display. Anyone on the floor can check it without opening the app.": [
+      "यह क्रेट पर लगता है और ढेर को अपने डिस्प्ले पर दिखाता है। गोदाम में कोई भी ऐप खोले बिना इसे देख सकता है।",
+      "ते क्रेटवर बसते आणि ढीग स्वतःच्या डिस्प्लेवर दाखवते. गोदामातील कोणीही अ‍ॅप न उघडता ते पाहू शकतो.",
+    ],
+    "Made with ❤️ in India": [
+      "भारत में ❤️ से बनाया गया",
+      "भारतात ❤️ ने बनवले",
+    ],
+    "Temperature, humidity, and the early signs of spoilage, inside the stack.": [
+      "ढेर के अंदर तापमान, नमी और सड़न के शुरुआती संकेत।",
+      "ढिगाऱ्याच्या आत तापमान, आर्द्रता आणि सडीची सुरुवातीची चिन्हे.",
+    ],
+    "Temperature and humidity at the core and the top of the stack, plus the early signs of spoilage.": [
+      "ढेर के अंदर और ऊपर का तापमान और नमी, और सड़न के शुरुआती संकेत।",
+      "ढिगाऱ्याच्या आतील आणि वरचे तापमान व आर्द्रता, आणि सडीची सुरुवातीची चिन्हे.",
+    ],
+    "The app marks the stack and names the reading that moved.": [
+      "ऐप ढेर को चिह्नित करता है और बताता है कौन सी रीडिंग बदली।",
+      "अ‍ॅप ढीग चिन्हांकित करते आणि कोणते रीडिंग बदलले ते सांगते.",
+    ],
+    "A power socket and Wi-Fi. You connect it from a phone.": [
+      "बिजली का सॉकेट और Wi-Fi। आप इसे फ़ोन से जोड़ते हैं।",
+      "विजेचा सॉकेट आणि Wi-Fi. तुम्ही ते फोनवरून जोडता.",
+    ],
+    "The module keeps watching the stack. The app shows it as offline until the connection returns.": [
+      "मॉड्यूल ढेर को देखता रहता है। कनेक्शन लौटने तक ऐप उसे ऑफ़लाइन दिखाता है।",
+      "मॉड्यूल ढीग पाहत राहते. कनेक्शन परत येईपर्यंत अ‍ॅप ते ऑफलाइन दाखवते.",
+    ],
+    "The app marks the container and says what to check.": [
+      "ऐप कंटेनर को चिह्नित करता है और बताता है कि क्या जाँचना है।",
+      "अ‍ॅप कंटेनर चिन्हांकित करते आणि काय तपासायचे ते सांगते.",
+    ],
+    "AI-powered onion storage": [
+      "AI से चलने वाला प्याज़ भंडारण",
+      "AI वर चालणारी कांदा साठवणूक",
+    ],
+    "Sensors on every stack. The app shows which crate to open first.": [
+      "हर ढेर पर सेंसर। ऐप बताता है पहले कौन सा क्रेट खोलना है।",
+      "प्रत्येक ढिगाऱ्यावर सेन्सर. अ‍ॅप सांगते आधी कोणता क्रेट उघडायचा.",
+    ],
+    "The Onio module, shown on its own": [
+      "ओनियो मॉड्यूल, अकेले दिखाया गया",
+      "ओनियो मॉड्यूल, एकटे दाखवलेले",
+    ],
+    "Rot starts inside the stack.": [
+      "सड़न ढेर के अंदर से शुरू होती है।",
+      "सड ढिगाऱ्याच्या आतून सुरू होते.",
+    ],
+    "The outer onions can look fine while the centre warms. Onio watches three signals, day and night.": [
+      "बाहर के प्याज़ ठीक दिख सकते हैं, जबकि बीच गर्म हो रहा हो। ओनियो दिन-रात तीन संकेतों पर नज़र रखता है।",
+      "बाहेरचे कांदे ठीक दिसू शकतात, तर मध्य गरम होत असतो. ओनियो दिवसरात्र तीन संकेतांवर लक्ष ठेवते.",
+    ],
+    "Stack readings": ["ढेर की रीडिंग", "ढिगाऱ्याचे रीडिंग"],
+    "Live temperature, humidity and spoilage from inside the stack.": [
+      "ढेर के अंदर से लाइव तापमान, नमी और सड़न।",
+      "ढिगाऱ्याच्या आतून लाइव्ह तापमान, आर्द्रता आणि सड.",
+    ],
+    "Condition through the day": ["दिन भर की स्थिति", "दिवसभराची स्थिती"],
+    "Stack trend": ["ढेर का रुझान", "ढिगाऱ्याचा कल"],
+    "Store map": ["गोदाम नक्शा", "गोदाम नकाशा"],
+    "See how the stack moved, hour by hour.": [
+      "देखें ढेर घंटे-दर-घंटे कैसे बदला।",
+      "ढीग तासोतास कसा बदलला ते पहा.",
+    ],
+    "Every stack on the floor": ["फ़र्श पर हर ढेर", "जमिनीवर प्रत्येक ढीग"],
+    "The store map names the crate that needs a look.": [
+      "गोदाम का नक्शा उस क्रेट का नाम बताता है जिसे देखना है।",
+      "गोदामाचा नकाशा ज्या क्रेटकडे लक्ष हवे त्याचे नाव सांगतो.",
+    ],
+    "Top temperature": ["ऊपर का तापमान", "वरचे तापमान"],
+    Humidity: ["नमी", "आर्द्रता"],
+    Spoilage: ["सड़न", "सड"],
+    Normal: ["सामान्य", "सामान्य"],
+    Stable: ["स्थिर", "स्थिर"],
+    "Stack condition": ["ढेर की स्थिति", "ढिगाऱ्याची स्थिती"],
+    "Updated from the module on this stack": [
+      "इस ढेर के मॉड्यूल से अपडेट",
+      "या ढिगाऱ्यावरील मॉड्यूलवरून अपडेट",
+    ],
+    "Stack B4": ["ढेर B4", "ढीग B4"],
+    "Nashik store": ["नासिक गोदाम", "नाशिक गोदाम"],
+    Live: ["लाइव", "लाइव्ह"],
+    "Humidity in band": ["नमी सीमा में", "आर्द्रता मर्यादेत"],
+    Insights: ["इनसाइट्स", "इनसाइट्स"],
+    "Humidity stayed in the healthy band overnight.": [
+      "रात भर नमी स्वस्थ सीमा में रही।",
+      "रात्रभर आर्द्रता निरोगी मर्यादेत राहिली.",
+    ],
+    Core: ["अंदर", "आत"],
+    Top: ["ऊपर", "वर"],
+    "Inside the stack": ["ढेर के अंदर", "ढिगाऱ्याच्या आत"],
+    "Air around the lot": ["माल के आसपास की हवा", "मालाभोवतीची हवा"],
+    "Near the surface": ["सतह के पास", "पृष्ठभागाजवळ"],
+    "No rise on this stack": ["इस ढेर पर कोई बढ़त नहीं", "या ढिगाऱ्यावर वाढ नाही"],
+    "The stack stayed steady through the night.": [
+      "रात भर ढेर स्थिर रहा।",
+      "रात्रभर ढीग स्थिर राहिला.",
+    ],
+    "1 to check": ["1 जाँचें", "1 तपासा"],
+    "Area 2": ["क्षेत्र 2", "क्षेत्र 2"],
+    "Active monitoring": ["सक्रिय निगरानी", "सक्रिय देखरेख"],
+    "It acts after the store is closed.": [
+      "गोदाम बंद होने के बाद भी यह काम करता है।",
+      "गोदाम बंद झाल्यावरही ते काम करते.",
+    ],
+    "When a stack needs attention, the module can switch on the fans and cooling you already use.": [
+      "जब किसी ढेर को ध्यान चाहिए, मॉड्यूल आपके मौजूदा पंखे और कूलिंग चालू कर सकता है।",
+      "एखाद्या ढिगाऱ्याला लक्ष हवे असेल तेव्हा मॉड्यूल तुमचे आधीचे पंखे आणि कूलिंग सुरू करू शकते.",
+    ],
+    "From the stores": ["गोदामों से", "गोदामांकडून"],
+    "Hear from the stores.": ["गोदामों की बात सुनें।", "गोदामांचे ऐका."],
+    "Farmers and store teams on onion lots across India.": [
+      "भारत भर में प्याज़ के लॉट पर किसान और गोदाम टीमें।",
+      "भारतभरातील कांदा लॉटवरील शेतकरी आणि गोदाम टीम्स.",
+    ],
+    "Nagpur, Maharashtra": ["नागपुर, महाराष्ट्र", "नागपूर, महाराष्ट्र"],
+    "Nashik, Maharashtra": ["नासिक, महाराष्ट्र", "नाशिक, महाराष्ट्र"],
+    "Pune, Maharashtra": ["पुणे, महाराष्ट्र", "पुणे, महाराष्ट्र"],
+    "Patna, Bihar": ["पटना, बिहार", "पाटणा, बिहार"],
+    "Rajkot, Gujarat": ["राजकोट, गुजरात", "राजकोट, गुजरात"],
+    "Indore, Madhya Pradesh": ["इंदौर, मध्य प्रदेश", "इंदूर, मध्य प्रदेश"],
+    "Hubballi, Karnataka": ["हुबली, कर्नाटक", "हुबळी, कर्नाटक"],
+    "Alwar, Rajasthan": ["अलवर, राजस्थान", "अलवर, राजस्थान"],
+    "Store owner": ["गोदाम मालिक", "गोदाम मालक"],
+    Farmer: ["किसान", "शेतकरी"],
+    "Warehouse supervisor": ["गोदाम पर्यवेक्षक", "गोदाम पर्यवेक्षक"],
+    "The rot stayed in one crate. The rest of the lot went to market, and we did not lose the row.": [
+      "सड़न एक क्रेट में रही। बाकी माल मंडी गया, और पंक्ति नहीं गई।",
+      "सड एका क्रेटमध्ये राहिली. बाकी माल बाजारात गेला, आणि रांग गेली नाही.",
+    ],
+    "We caught it before the store smelled. The damage stayed small, and the morning was enough to stop it.": [
+      "गोदाम में गंध आने से पहले हमने पकड़ लिया। नुकसान छोटा रहा, और सुबह उसे रोकने के लिए काफ़ी थी।",
+      "गोदामाला वास येण्याआधी आम्ही ते पकडले. नुकसान छोटे राहिले, आणि सकाळ ते थांबवण्यासाठी पुरेशी होती.",
+    ],
+    "Healthy stacks stayed closed. We only opened the one that was turning, and the lot held.": [
+      "ठीक ढेर बंद रहे। हमने केवल वही खोला जो बिगड़ रहा था, और माल बचा रहा।",
+      "चांगले ढीग बंद राहिले. आम्ही फक्त तोच उघडला जो बिघडत होता, आणि माल टिकला.",
+    ],
+    "Last season one bad onion could spoil a row. This season we held the loss to that crate.": [
+      "पिछले सीज़न एक खराब प्याज़ पूरी पंक्ति बिगाड़ सकता था। इस सीज़न नुकसान उसी क्रेट तक रहा।",
+      "मागील हंगामात एक खराब कांदा संपूर्ण रांग खराब करू शकत होता. या हंगामात नुकसान त्या क्रेटपुरते राहिले.",
+    ],
+    "The turning crate was found before it took the stack with it. That is the help we needed.": [
+      "बिगड़ता क्रेट ढेर को साथ ले जाने से पहले मिल गया। हमें यही मदद चाहिए थी।",
+      "बिघडणारा क्रेट ढीग सोबत घेऊन जाण्याआधी सापडला. आम्हाला हीच मदत हवी होती.",
+    ],
+    "We used to find rot too late. Now we stop it before it spreads, and more of the lot stays sellable.": [
+      "पहले हम सड़न बहुत देर से पकड़ते थे। अब हम फैलने से पहले रोकते हैं, और ज़्यादा माल बिकने लायक रहता है।",
+      "आधी आम्ही सड खूप उशिरा पकडत असू. आता पसरण्याआधी थांबवतो, आणि जास्त माल विक्रीयोग्य राहतो.",
+    ],
+    "The store stayed clean through the night. We opened only what needed a look, and the rest was fine.": [
+      "रात भर गोदाम साफ़ रहा। हमने केवल वही खोला जिसे देखना था, और बाकी ठीक रहा।",
+      "रात्रभर गोदाम स्वच्छ राहिले. आम्ही फक्त तेच उघडले ज्याला पाहायचे होते, आणि बाकी ठीक राहिले.",
+    ],
+    "The onions we sold were still firm. The bad crate never reached the buyer.": [
+      "जो प्याज़ हमने बेचे वे अभी भी सख्त थे। खराब क्रेट खरीदार तक नहीं पहुँचा।",
+      "आम्ही विकलेले कांदे अजून घट्ट होते. खराब क्रेट खरेदीदारापर्यंत पोहोचला नाही.",
+    ],
+    "Rot contained": ["सड़न रोकी गई", "सड आटोक्यात"],
+    "Caught early": ["जल्दी पकड़ा", "लवकर पकडले"],
+    "Loss kept small": ["नुकसान छोटा रहा", "नुकसान छोटे राहिले"],
+    "Row saved": ["पंक्ति बची", "रांग वाचली"],
+    "Stack saved": ["ढेर बचा", "ढीग वाचला"],
+    "Spread stopped": ["फैलाव रुका", "प्रसार थांबला"],
+    "Store held": ["गोदाम बचा", "गोदाम टिकले"],
+    "Lot sold clean": ["माल साफ़ बिका", "माल स्वच्छ विकला"],
+    "Tell us how many stacks you store. We will walk you through the module and the app.": [
+      "बताएँ आप कितने ढेर रखते हैं। हम आपको मॉड्यूल और ऐप दिखाएँगे।",
+      "तुम्ही किती ढीग साठवता ते सांगा. आम्ही तुम्हाला मॉड्यूल आणि अ‍ॅप दाखवू.",
+    ],
+    "AI-powered monitoring for onion stores. Temperature, humidity and spoilage, on every stack.": [
+      "प्याज़ गोदामों की AI निगरानी। हर ढेर पर तापमान, नमी और सड़न।",
+      "कांदा गोदामांची AI देखरेख. प्रत्येक ढिगाऱ्यावर तापमान, आर्द्रता आणि सड.",
+    ],
   },
 };

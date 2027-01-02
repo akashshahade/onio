@@ -44,8 +44,8 @@ export function SiteFooter() {
           <Link href="/" aria-label={t("Onio home")}>
             <Logo light />
           </Link>
-          <p className="mt-4 max-w-[30ch] text-[14px] leading-relaxed text-white/60">
-            {t("Monitoring for onion warehouses, with sensors on the containers that matter.")}
+          <p className="mt-4 max-w-[32ch] text-[14px] leading-relaxed text-white/60">
+            {t("AI-powered monitoring for onion stores. Temperature, humidity and spoilage, on every stack.")}
           </p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="mt-4 inline-block text-[14px] font-medium text-white underline-offset-4 hover:underline">
             {CONTACT_EMAIL}
@@ -68,10 +68,10 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-[1180px] flex-col gap-2 px-4 pb-3 text-[12px] text-white/40 md:flex-row md:items-center md:justify-between md:px-8 md:text-[13px]">
         <p>{copyrightLine()}</p>
-        <p>{t("Made for onion stores and the teams who walk the floor.")}</p>
+        <p className="text-[13px] font-semibold tracking-[-0.01em] text-white md:text-[14px]">{t("Made with ❤️ in India")}</p>
       </div>
-      <div className="mx-auto max-w-[1180px] px-4 pt-6 md:px-8 md:pt-10">
-        <OnioWordmark crop={0.64} className="pointer-events-none h-auto w-full text-white/[0.08] select-none" />
+      <div className="mx-auto max-w-[1180px] px-4 pt-3 md:px-8 md:pt-5">
+        <OnioWordmark crop={0.78} className="pointer-events-none h-auto w-full translate-y-[-8px] text-white/[0.13] select-none" />
       </div>
     </footer>
   );
