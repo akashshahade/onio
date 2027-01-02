@@ -128,8 +128,7 @@ export function Landing() {
                 width={698}
                 height={690}
                 preload
-                quality={90}
-                sizes="(max-width: 1024px) 86vw, 440px"
+                unoptimized
                 className="h-auto w-full drop-shadow-[0_34px_48px_rgba(20,20,20,0.22)]"
               />
             </motion.div>
@@ -188,8 +187,7 @@ export function Landing() {
                 alt={t("The Onio module, shown on its own")}
                 width={698}
                 height={690}
-                quality={90}
-                sizes="(max-width: 1024px) 80vw, 420px"
+                unoptimized
                 className="relative h-auto w-[78%] drop-shadow-[0_24px_36px_rgba(20,20,20,0.16)]"
               />
             </div>
